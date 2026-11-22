@@ -1,6 +1,6 @@
 # Gurbani Sahib
 
-A responsive, static Gurbani reading website built with HTML, CSS, and vanilla JavaScript. No build step or paid API key is required.
+A responsive, static Gurbani reading website with a Punjabi-default interface, built with HTML, CSS, and vanilla JavaScript. No build step or paid API key is required.
 
 The reader displays the complete loaded Bani as one continuous, scrollable page. The current verse, reading progress, and verse bookmark controls follow the reader's scroll position.
 
@@ -75,7 +75,7 @@ The Gurbani Search page has an on-screen keyboard with the 35 traditional Gurmuk
 
 ## Local preferences
 
-Theme, interface-language preference, reader size, line spacing, translation selection, audio autoplay preference, favorites, and verse bookmarks are stored in `localStorage`. Imported text and selected audio are not. The interface-language setting localizes the main navigation; much of the explanatory interface remains English.
+Theme, interface-language preference, reader size, line spacing, translation selection, audio autoplay preference, favorites, and verse bookmarks are stored in `localStorage`. Imported text and selected audio are not. Punjabi is the default interface language, and Punjabi/English selections apply across the interface. Hindi currently translates the main navigation only.
 
 ## Deployment and SEO
 

@@ -44,13 +44,260 @@ const state = {
   availableRecord: null,
   translation: localStorage.getItem("gurbani-translation") || "pa",
   lineSpacing: Number(localStorage.getItem("gurbani-line-spacing")) || 1.95,
-  uiLanguage: localStorage.getItem("gurbani-ui-language") || "en",
+  uiLanguage: localStorage.getItem("gurbani-ui-language") || "pa",
   audioAutoplay: localStorage.getItem("gurbani-audio-autoplay") === "true",
   catalogError: "",
   searchRequest: 0,
   loading: false
 };
 const audioState = { tracks: [], currentIndex: -1 };
+
+const PA_TRANSLATIONS = {
+  "Skip to content": "ਸਮੱਗਰੀ 'ਤੇ ਜਾਓ",
+  "Gurbani home": "ਗੁਰਬਾਣੀ ਮੁੱਖ ਪੰਨਾ",
+  "Search Gurbani, Bani, Paath": "ਗੁਰਬਾਣੀ, ਬਾਣੀ ਅਤੇ ਪਾਠ ਖੋਜੋ",
+  "Search": "ਖੋਜੋ",
+  "Main navigation": "ਮੁੱਖ ਨੇਵੀਗੇਸ਼ਨ",
+  "Peace · Reflection · Daily Paath": "ਸ਼ਾਂਤੀ · ਵਿਚਾਰ · ਰੋਜ਼ਾਨਾ ਪਾਠ",
+  "Reading controls": "ਪਾਠ ਕੰਟਰੋਲ",
+  "Gurmukhi text size": "ਗੁਰਮੁਖੀ ਲਿਖਤ ਦਾ ਆਕਾਰ",
+  "Decrease text size": "ਲਿਖਤ ਛੋਟੀ ਕਰੋ",
+  "Reset text size": "ਲਿਖਤ ਦਾ ਆਕਾਰ ਮੁੜ ਸੈੱਟ ਕਰੋ",
+  "Increase text size": "ਲਿਖਤ ਵੱਡੀ ਕਰੋ",
+  "Switch to light mode": "ਹਲਕੇ ਰੰਗਾਂ ਵਾਲਾ ਮੋਡ ਚਾਲੂ ਕਰੋ",
+  "Switch to dark mode": "ਗੂੜ੍ਹੇ ਰੰਗਾਂ ਵਾਲਾ ਮੋਡ ਚਾਲੂ ਕਰੋ",
+  "Light mode": "ਹਲਕਾ ਮੋਡ",
+  "Dark mode": "ਗੂੜ੍ਹਾ ਮੋਡ",
+  "Light": "ਹਲਕਾ",
+  "Dark": "ਗੂੜ੍ਹਾ",
+  "Home": "ਮੁੱਖ ਪੰਨਾ",
+  "Gurbani Sahib | A peaceful place to read": "ਗੁਰਬਾਣੀ ਸਾਹਿਬ | ਸ਼ਾਂਤੀ ਨਾਲ ਪਾਠ ਕਰਨ ਦੀ ਥਾਂ",
+  "You appear to be offline; no cached text is available.": "ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਲੱਗਦੇ ਹੋ; ਸੰਭਾਲਿਆ ਹੋਇਆ ਪਾਠ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "Check your connection and try again.": "ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "Ang number (1–1430)": "ਅੰਗ ਨੰਬਰ (੧–੧੪੩੦)",
+  "Next Ang →": "ਅਗਲਾ ਅੰਗ →",
+  "← Previous Ang": "← ਪਿਛਲਾ ਅੰਗ",
+  "Darbar Sahib Live Kirtan": "ਦਰਬਾਰ ਸਾਹਿਬ ਦਾ ਸਿੱਧਾ ਕੀਰਤਨ",
+  "Local track; reselect its file after refresh": "ਸਥਾਨਕ ਟਰੈਕ; ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਫ਼ਾਈਲ ਦੁਬਾਰਾ ਚੁਣੋ",
+  "Daily Hukamnama": "ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ",
+  "Enter an Ang number from 1 to 1430.": "੧ ਤੋਂ ੧੪੩੦ ਤੱਕ ਕੋਈ ਅੰਗ ਨੰਬਰ ਦਾਖ਼ਲ ਕਰੋ।",
+  "The JSON must include a source name in its top-level `source` field.": "JSON ਵਿੱਚ ਸਿਖਰਲੇ `source` ਖੇਤਰ ਵਿੱਚ ਸਰੋਤ ਦਾ ਨਾਮ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ।",
+  "No Banis or Angs were found. See the import format in the README.": "ਕੋਈ ਬਾਣੀ ਜਾਂ ਅੰਗ ਨਹੀਂ ਮਿਲਿਆ। README ਵਿੱਚ ਆਯਾਤ ਕਰਨ ਦਾ ਫਾਰਮੈਟ ਵੇਖੋ।",
+  "This Bani did not include readable verses.": "ਇਸ ਬਾਣੀ ਵਿੱਚ ਪੜ੍ਹਨਯੋਗ ਤੁਕਾਂ ਨਹੀਂ ਹਨ।",
+  "The complete Shabad was not returned.": "ਪੂਰਾ ਸ਼ਬਦ ਪ੍ਰਾਪਤ ਨਹੀਂ ਹੋਇਆ।",
+  "Sharing is unavailable. You can copy the verse instead.": "ਸਾਂਝਾ ਕਰਨ ਦੀ ਸਹੂਲਤ ਉਪਲਬਧ ਨਹੀਂ। ਤੁਸੀਂ ਇਸ ਦੀ ਬਜਾਏ ਤੁਕ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ।",
+  "This imported text is not loaded. Re-import its verified JSON file to open it.": "ਇਹ ਆਯਾਤ ਕੀਤਾ ਪਾਠ ਲੋਡ ਨਹੀਂ ਹੈ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਇਸ ਦੀ ਪ੍ਰਮਾਣਿਤ JSON ਫ਼ਾਈਲ ਦੁਬਾਰਾ ਆਯਾਤ ਕਰੋ।",
+  "No Hukamnama was returned for that date.": "ਉਸ ਤਾਰੀਖ਼ ਲਈ ਕੋਈ ਹੁਕਮਨਾਮਾ ਪ੍ਰਾਪਤ ਨਹੀਂ ਹੋਇਆ।",
+  "This Ang did not include readable verses.": "ਇਸ ਅੰਗ ਵਿੱਚ ਪੜ੍ਹਨਯੋਗ ਤੁਕਾਂ ਨਹੀਂ ਹਨ।",
+  "੩੫ ਅੱਖਰ · 35 Gurmukhi Akhar": "੩੫ ਗੁਰਮੁਖੀ ਅੱਖਰ",
+  "ਮਾਤਰਾਂ ਅਤੇ ਨਿਸ਼ਾਨ · Matras and signs": "ਮਾਤਰਾਂ ਅਤੇ ਨਿਸ਼ਾਨ",
+  "The Gurmukhi letters": "ਗੁਰਮੁਖੀ ਦੇ ਅੱਖਰ",
+  "Vowel signs": "ਲਗਾਂ-ਮਾਤਰਾਂ",
+  "Insert": "ਪਾਓ",
+  "Hide Gurmukhi keyboard": "ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ ਲੁਕਾਓ",
+  "Next Ang": "ਅਗਲਾ ਅੰਗ",
+  "Imported text ·": "ਆਯਾਤ ਕੀਤਾ ਪਾਠ ·",
+  "Connecting to the Gurbani library": "ਗੁਰਬਾਣੀ ਲਾਇਬ੍ਰੇਰੀ ਨਾਲ ਜੁੜ ਰਹੇ ਹਾਂ",
+  "Sources & credits": "ਸਰੋਤ ਅਤੇ ਸਿਹਰੇ",
+  "Gurbani data terms ↗": "ਗੁਰਬਾਣੀ ਡਾਟਾ ਦੀਆਂ ਸ਼ਰਤਾਂ ↗",
+  "Hero photo: Rupeshsarkar, CC BY-SA 4.0 ↗": "ਮੁੱਖ ਤਸਵੀਰ: Rupeshsarkar, CC BY-SA 4.0 ↗",
+  "Verified text from GurbaniDB or imported from your own source.": "ਪ੍ਰਮਾਣਿਤ ਪਾਠ GurbaniDB ਤੋਂ ਜਾਂ ਤੁਹਾਡੇ ਆਪਣੇ ਸਰੋਤ ਤੋਂ ਆਯਾਤ ਕੀਤਾ ਗਿਆ ਹੈ।",
+  "Your local time": "ਤੁਹਾਡਾ ਸਥਾਨਕ ਸਮਾਂ",
+  "Current local time": "ਮੌਜੂਦਾ ਸਥਾਨਕ ਸਮਾਂ",
+  "Nitnem Sahib": "ਨਿਤਨੇਮ ਸਾਹਿਬ",
+  "Japji Sahib": "ਜਪੁਜੀ ਸਾਹਿਬ",
+  "Jaap Sahib": "ਜਾਪੁ ਸਾਹਿਬ",
+  "Tav-Prasad Savaiye": "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ",
+  "Benti Chaupai Sahib": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ",
+  "Anand Sahib": "ਅਨੰਦ ਸਾਹਿਬ",
+  "Rehras Sahib": "ਰਹਰਾਸਿ ਸਾਹਿਬ",
+  "Sohila Sahib": "ਸੋਹਿਲਾ ਸਾਹਿਬ",
+  "Read Japji Sahib": "ਜਪੁਜੀ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Read Jaap Sahib": "ਜਾਪੁ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Read Tav-Prasad Savaiye": "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ ਪੜ੍ਹੋ",
+  "Read Benti Chaupai Sahib": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Read Anand Sahib": "ਅਨੰਦ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Read Rehras Sahib": "ਰਹਰਾਸਿ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Read Sohila Sahib": "ਸੋਹਿਲਾ ਸਾਹਿਬ ਪੜ੍ਹੋ",
+  "Gurbani library": "ਗੁਰਬਾਣੀ ਲਾਇਬ੍ਰੇਰੀ",
+  "The daily prayers": "ਰੋਜ਼ਾਨਾ ਦੇ ਪਾਠ",
+  "Explore other Banis from the verified library, or import text from a source you trust.": "ਪ੍ਰਮਾਣਿਤ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਹੋਰ ਬਾਣੀਆਂ ਵੇਖੋ ਜਾਂ ਆਪਣੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਤੋਂ ਪਾਠ ਆਯਾਤ ਕਰੋ।",
+  "Bani and Paath": "ਬਾਣੀ ਅਤੇ ਪਾਠ",
+  "Gurbani Search": "ਗੁਰਬਾਣੀ ਖੋਜ",
+  "Gurbani Kirtan": "ਗੁਰਬਾਣੀ ਕੀਰਤਨ",
+  "Sri Guru Granth Sahib Ji": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+  "Ang reader": "ਅੰਗ ਪਾਠ",
+  "Commonly recited Banis": "ਆਮ ਪੜ੍ਹੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਬਾਣੀਆਂ",
+  "Available from the connected library": "ਜੁੜੀ ਹੋਈ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਉਪਲਬਧ",
+  "More Banis": "ਹੋਰ ਬਾਣੀਆਂ",
+  "Banis": "ਬਾਣੀਆਂ",
+  "Import verified text": "ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਆਯਾਤ ਕਰੋ",
+  "Import verified Gurbani JSON file": "ਪ੍ਰਮਾਣਿਤ ਗੁਰਬਾਣੀ JSON ਫ਼ਾਈਲ ਆਯਾਤ ਕਰੋ",
+  "No Banis are available in the catalog yet. Import verified text to add a reader.": "ਸੂਚੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਬਾਣੀ ਉਪਲਬਧ ਨਹੀਂ। ਪਾਠਕ ਜੋੜਨ ਲਈ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਆਯਾਤ ਕਰੋ।",
+  "Text is provided by GurbaniDB or imported from a source you trust. Imported verses are shown as supplied and are not independently verified by this site.": "ਪਾਠ GurbaniDB ਵੱਲੋਂ ਦਿੱਤਾ ਗਿਆ ਹੈ ਜਾਂ ਤੁਹਾਡੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਤੋਂ ਆਯਾਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਆਯਾਤ ਕੀਤੀਆਂ ਤੁਕਾਂ ਉਸੇ ਰੂਪ ਵਿੱਚ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ; ਇਸ ਵੈੱਬਸਾਈਟ ਵੱਲੋਂ ਉਨ੍ਹਾਂ ਦੀ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਜਾਂਚ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।",
+  "Read available GurbaniDB text by Ang. The complete scripture is not stored in this website.": "GurbaniDB 'ਤੇ ਉਪਲਬਧ ਪਾਠ ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ। ਪੂਰਾ ਗ੍ਰੰਥ ਇਸ ਵੈੱਬਸਾਈਟ 'ਤੇ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ।",
+  "Available Banis": "ਉਪਲਬਧ ਬਾਣੀਆਂ",
+  "Browse the GurbaniDB catalog": "GurbaniDB ਦੀ ਸੂਚੀ ਵੇਖੋ",
+  "To read offline or use another verified edition, import a JSON file with Ang numbers and source information.": "ਆਫ਼ਲਾਈਨ ਪੜ੍ਹਨ ਜਾਂ ਹੋਰ ਪ੍ਰਮਾਣਿਤ ਸਰੋਤ ਵਰਤਣ ਲਈ ਅੰਗ ਨੰਬਰਾਂ ਅਤੇ ਸਰੋਤ ਦੀ ਜਾਣਕਾਰੀ ਵਾਲੀ JSON ਫ਼ਾਈਲ ਆਯਾਤ ਕਰੋ।",
+  "Open Ang": "ਅੰਗ ਖੋਲ੍ਹੋ",
+  "Text size controls": "ਲਿਖਤ ਦੇ ਆਕਾਰ ਦੇ ਕੰਟਰੋਲ",
+  "Reading progress": "ਪੜ੍ਹਨ ਦੀ ਤਰੱਕੀ",
+  "Find text in this Bani": "ਇਸ ਬਾਣੀ ਵਿੱਚ ਲਿਖਤ ਲੱਭੋ",
+  "Search within this Bani": "ਇਸ ਬਾਣੀ ਵਿੱਚ ਖੋਜੋ",
+  "Find": "ਲੱਭੋ",
+  "No match in the text currently available for this Bani.": "ਇਸ ਬਾਣੀ ਦੇ ਮੌਜੂਦਾ ਪਾਠ ਵਿੱਚ ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ।",
+  "Enter a word to search.": "ਖੋਜਣ ਲਈ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ।",
+  "No readable text is available for this selection.": "ਇਸ ਚੋਣ ਲਈ ਪੜ੍ਹਨਯੋਗ ਪਾਠ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "Saved verse": "ਸੰਭਾਲੀ ਤੁਕ",
+  "★ Saved verse": "★ ਤੁਕ ਸੰਭਾਲੀ ਗਈ",
+  "☆ Bookmark verse": "☆ ਤੁਕ ਸੰਭਾਲੋ",
+  "★ Ang saved": "★ ਅੰਗ ਸੰਭਾਲਿਆ",
+  "☆ Save Ang": "☆ ਅੰਗ ਸੰਭਾਲੋ",
+  "★ Favorite": "★ ਮਨਪਸੰਦ",
+  "☆ Favorite": "☆ ਮਨਪਸੰਦ",
+  "☆ Favorite Bani": "☆ ਬਾਣੀ ਮਨਪਸੰਦ ਕਰੋ",
+  "★ Favorite Bani": "★ ਮਨਪਸੰਦ ਬਾਣੀ",
+  "★ Saved track": "★ ਟਰੈਕ ਸੰਭਾਲਿਆ",
+  "☆ Save track": "☆ ਟਰੈਕ ਸੰਭਾਲੋ",
+  "Bookmark verse": "ਤੁਕ ਸੰਭਾਲੋ",
+  "Remove bookmark from": "ਤੁਕ ਵਿੱਚੋਂ ਨਿਸ਼ਾਨ ਹਟਾਓ",
+  "Ang saved": "ਅੰਗ ਸੰਭਾਲਿਆ",
+  "Save Ang": "ਅੰਗ ਸੰਭਾਲੋ",
+  "Favorite": "ਮਨਪਸੰਦ",
+  "Favorite Bani": "ਬਾਣੀ ਮਨਪਸੰਦ ਕਰੋ",
+  "Copy verse": "ਤੁਕ ਕਾਪੀ ਕਰੋ",
+  "Share": "ਸਾਂਝਾ ਕਰੋ",
+  "Hukamnama home": "ਹੁਕਮਨਾਮਾ ਮੁੱਖ ਪੰਨਾ",
+  "Back to list": "ਸੂਚੀ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+  "Verse copied.": "ਤੁਕ ਕਾਪੀ ਹੋ ਗਈ।",
+  "Clipboard access is unavailable in this browser.": "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਕਲਿੱਪਬੋਰਡ ਦੀ ਸਹੂਲਤ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "Gurbani reader": "ਗੁਰਬਾਣੀ ਪਾਠ",
+  "Today's Hukamnama": "ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ",
+  "Hukamnama archive": "ਹੁਕਮਨਾਮਾ ਪੁਰਾਲੇਖ",
+  "Imported text": "ਆਯਾਤ ਕੀਤਾ ਪਾਠ",
+  "Listen to and watch the official SGPC Amritsar live stream from Sri Harmandir Sahib, or play authorized recordings from your device.": "ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ SGPC ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਅਧਿਕਾਰਤ ਸਿੱਧਾ ਕੀਰਤਨ ਸੁਣੋ ਅਤੇ ਵੇਖੋ, ਜਾਂ ਆਪਣੇ ਡਿਵਾਈਸ ਤੋਂ ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ।",
+  "Official SGPC Amritsar broadcast": "SGPC ਅੰਮ੍ਰਿਤਸਰ ਦਾ ਅਧਿਕਾਰਤ ਪ੍ਰਸਾਰਣ",
+  "Live Kirtan audio and video from Sachkhand Sri Harmandir Sahib": "ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਕੀਰਤਨ ਅਤੇ ਵੀਡੀਓ",
+  "Open SGPC's Live page to choose its audio-only or video broadcast. YouTube provides the playback and volume controls. Availability follows the broadcast schedule.": "ਆਡੀਓ ਜਾਂ ਵੀਡੀਓ ਪ੍ਰਸਾਰਣ ਚੁਣਨ ਲਈ SGPC ਦਾ ਲਾਈਵ ਪੰਨਾ ਖੋਲ੍ਹੋ। ਚਲਾਉਣ ਅਤੇ ਆਵਾਜ਼ ਦੇ ਕੰਟਰੋਲ YouTube 'ਤੇ ਹਨ। ਪ੍ਰਸਾਰਣ ਸਮਾਂ-ਸੂਚੀ ਅਨੁਸਾਰ ਉਪਲਬਧ ਹੁੰਦਾ ਹੈ।",
+  "Live Kirtan audio & video ↗": "ਸਿੱਧਾ ਕੀਰਤਨ ਸੁਣੋ ਅਤੇ ਵੇਖੋ ↗",
+  "Browse SGPC live streams ↗": "SGPC ਦੇ ਸਿੱਧੇ ਪ੍ਰਸਾਰਣ ਵੇਖੋ ↗",
+  "SGPC Amritsar channel ↗": "SGPC ਅੰਮ੍ਰਿਤਸਰ ਚੈਨਲ ↗",
+  "Play your own audio": "ਆਪਣਾ ਆਡੀਓ ਚਲਾਓ",
+  "Authorized local recordings": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਥਾਨਕ ਰਿਕਾਰਡਿੰਗਾਂ",
+  "Choose audio files you own or are authorized to use. Track title and Ragi details are taken from the file name unless you add them yourself.": "ਉਹ ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਚੁਣੋ ਜਿਨ੍ਹਾਂ ਦੇ ਤੁਸੀਂ ਮਾਲਕ ਹੋ ਜਾਂ ਜਿਨ੍ਹਾਂ ਨੂੰ ਵਰਤਣ ਦੀ ਇਜਾਜ਼ਤ ਹੈ। ਟਰੈਕ ਦਾ ਨਾਮ ਅਤੇ ਰਾਗੀ ਦੀ ਜਾਣਕਾਰੀ ਫ਼ਾਈਲ ਦੇ ਨਾਮ ਤੋਂ ਲਈ ਜਾਂਦੀ ਹੈ; ਤੁਸੀਂ ਇਹ ਜਾਣਕਾਰੀ ਆਪ ਵੀ ਜੋੜ ਸਕਦੇ ਹੋ।",
+  "Add audio files": "ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਜੋੜੋ",
+  "Add authorized audio files": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਜੋੜੋ",
+  "No audio loaded. Select one or more local audio files to begin.": "ਕੋਈ ਆਡੀਓ ਲੋਡ ਨਹੀਂ ਹੈ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਇੱਕ ਜਾਂ ਵੱਧ ਸਥਾਨਕ ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਚੁਣੋ।",
+  "Track title": "ਟਰੈਕ ਦਾ ਨਾਮ",
+  "Ragi (optional)": "ਰਾਗੀ (ਵਿਕਲਪਿਕ)",
+  "Ragi information not provided": "ਰਾਗੀ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਦਿੱਤੀ ਗਈ",
+  "Previous track": "ਪਿਛਲਾ ਟਰੈਕ",
+  "Next track": "ਅਗਲਾ ਟਰੈਕ",
+  "Save track": "ਟਰੈਕ ਸੰਭਾਲੋ",
+  "Playlist": "ਚਲਾਉਣ ਦੀ ਸੂਚੀ",
+  "Playback did not start automatically. Press play to begin.": "ਆਡੀਓ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ। ਚਲਾਉਣ ਲਈ ਪਲੇ ਦਬਾਓ।",
+  "Ardaas": "ਅਰਦਾਸ",
+  "Ardaas Sahib": "ਅਰਦਾਸ ਸਾਹਿਬ",
+  "Read only text supplied by GurbaniDB or imported from a source you trust. No Ardaas verses are generated by this website.": "ਸਿਰਫ਼ GurbaniDB ਵੱਲੋਂ ਦਿੱਤਾ ਜਾਂ ਤੁਹਾਡੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਤੋਂ ਆਯਾਤ ਕੀਤਾ ਪਾਠ ਪੜ੍ਹੋ। ਇਸ ਵੈੱਬਸਾਈਟ ਵੱਲੋਂ ਅਰਦਾਸ ਦੀਆਂ ਤੁਕਾਂ ਨਹੀਂ ਬਣਾਈਆਂ ਜਾਂਦੀਆਂ।",
+  "Available verified-text records": "ਉਪਲਬਧ ਪ੍ਰਮਾਣਿਤ ਪਾਠ",
+  "Verified Ardaas text is not currently available in the connected catalog. Import a verified text file with its source details to read it here.": "ਜੁੜੀ ਹੋਈ ਸੂਚੀ ਵਿੱਚ ਇਸ ਵੇਲੇ ਪ੍ਰਮਾਣਿਤ ਅਰਦਾਸ ਪਾਠ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਇੱਥੇ ਪੜ੍ਹਨ ਲਈ ਸਰੋਤ ਦੀ ਜਾਣਕਾਰੀ ਸਮੇਤ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਦੀ ਫ਼ਾਈਲ ਆਯਾਤ ਕਰੋ।",
+  "Your library": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ",
+  "Favorites": "ਮਨਪਸੰਦ",
+  "Saved Banis, Angs, tracks, and verse bookmarks stay on this device.": "ਸੰਭਾਲੀਆਂ ਬਾਣੀਆਂ, ਅੰਗ, ਟਰੈਕ ਅਤੇ ਤੁਕਾਂ ਦੇ ਨਿਸ਼ਾਨ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਹੀ ਰਹਿੰਦੇ ਹਨ।",
+  "No favorites or bookmarks yet. Save a Bani, verse, Ang, or Kirtan track while reading.": "ਹਾਲੇ ਕੋਈ ਮਨਪਸੰਦ ਜਾਂ ਨਿਸ਼ਾਨ ਸੰਭਾਲਿਆ ਨਹੀਂ। ਪੜ੍ਹਦੇ ਸਮੇਂ ਬਾਣੀ, ਤੁਕ, ਅੰਗ ਜਾਂ ਕੀਰਤਨ ਟਰੈਕ ਸੰਭਾਲੋ।",
+  "Saved items": "ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ",
+  "Remove": "ਹਟਾਓ",
+  "Saved verses": "ਸੰਭਾਲੀਆਂ ਤੁਕਾਂ",
+  "Personalize": "ਨਿੱਜੀ ਪਸੰਦਾਂ",
+  "Settings": "ਸੈਟਿੰਗਾਂ",
+  "Your display and reading preferences are stored locally in this browser.": "ਤੁਹਾਡੀਆਂ ਦਿੱਖ ਅਤੇ ਪੜ੍ਹਨ ਦੀਆਂ ਪਸੰਦਾਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
+  "Reading theme": "ਪੜ੍ਹਨ ਦਾ ਰੰਗ-ਰੂਪ",
+  "Interface language": "ਇੰਟਰਫੇਸ ਦੀ ਭਾਸ਼ਾ",
+  "Punjabi": "ਪੰਜਾਬੀ",
+  "Hindi": "ਹਿੰਦੀ",
+  "English": "ਅੰਗਰੇਜ਼ੀ",
+  "Reading line spacing": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਫ਼ਾਸਲਾ",
+  "Audio autoplay": "ਆਡੀਓ ਆਪਣੇ ਆਪ ਚਲਾਓ",
+  "Only applies after selecting a local track.": "ਸਥਾਨਕ ਟਰੈਕ ਚੁਣਨ ਤੋਂ ਬਾਅਦ ਹੀ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।",
+  "Enable audio autoplay": "ਆਡੀਓ ਆਪਣੇ ਆਪ ਚਲਾਉਣ ਦੀ ਸਹੂਲਤ ਚਾਲੂ ਕਰੋ",
+  "Reset preferences": "ਪਸੰਦਾਂ ਮੁੜ ਸੈੱਟ ਕਰੋ",
+  "Insert a space": "ਖਾਲੀ ਥਾਂ ਪਾਓ",
+  "Space": "ਖਾਲੀ ਥਾਂ",
+  "Backspace": "ਪਿਛਲਾ ਅੱਖਰ ਮਿਟਾਓ",
+  "Clear": "ਸਾਫ਼ ਕਰੋ",
+  "Clear search text": "ਖੋਜ ਵਾਲੀ ਲਿਖਤ ਸਾਫ਼ ਕਰੋ",
+  "Find Gurbani": "ਗੁਰਬਾਣੀ ਲੱਭੋ",
+  "Search verified GurbaniDB text in Gurmukhi, or search imported and currently loaded text by transliteration and available translations.": "Gurmukhi ਵਿੱਚ GurbaniDB ਦੇ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਦੀ ਖੋਜ ਕਰੋ, ਜਾਂ ਆਯਾਤ ਕੀਤੇ ਅਤੇ ਲੋਡ ਕੀਤੇ ਪਾਠ ਨੂੰ ਲਿਪੀਅੰਤਰਨ ਅਤੇ ਉਪਲਬਧ ਅਨੁਵਾਦਾਂ ਰਾਹੀਂ ਲੱਭੋ।",
+  "Gurmukhi, transliteration, or translation": "ਗੁਰਮੁਖੀ, ਲਿਪੀਅੰਤਰਨ ਜਾਂ ਅਨੁਵਾਦ",
+  "Search Gurbani text": "ਗੁਰਬਾਣੀ ਪਾਠ ਖੋਜੋ",
+  "Show Gurmukhi keyboard": "ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ ਵਿਖਾਓ",
+  "Use one of the 35 Akhar to find Shabad Tuk starting with that letter, or enter more text for a regular Gurbani search.": "ਉਸ ਅੱਖਰ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਸ਼ਬਦ-ਤੁਕ ਲੱਭਣ ਲਈ ੩੫ ਅੱਖਰਾਂ ਵਿੱਚੋਂ ਕੋਈ ਇੱਕ ਚੁਣੋ, ਜਾਂ ਆਮ ਗੁਰਬਾਣੀ ਖੋਜ ਲਈ ਹੋਰ ਲਿਖਤ ਦਾਖ਼ਲ ਕਰੋ।",
+  "Enter a Gurmukhi search term.": "ਗੁਰਮੁਖੀ ਵਿੱਚ ਖੋਜ ਸ਼ਬਦ ਲਿਖੋ।",
+  "Matches in available text": "ਉਪਲਬਧ ਪਾਠ ਵਿੱਚ ਮੇਲ",
+  "Available Gurbani": "ਉਪਲਬਧ ਗੁਰਬਾਣੀ",
+  "These results only match text imported or loaded in this browser.": "ਇਹ ਨਤੀਜੇ ਸਿਰਫ਼ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਯਾਤ ਕੀਤੇ ਜਾਂ ਲੋਡ ਕੀਤੇ ਪਾਠ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਨ।",
+  "No match in currently loaded or imported text. Use a Gurmukhi query to search GurbaniDB.": "ਮੌਜੂਦਾ ਲੋਡ ਜਾਂ ਆਯਾਤ ਕੀਤੇ ਪਾਠ ਵਿੱਚ ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ। GurbaniDB ਵਿੱਚ ਖੋਜ ਲਈ ਗੁਰਮੁਖੀ ਲਿਖੋ।",
+  "Searching GurbaniDB…": "GurbaniDB ਵਿੱਚ ਖੋਜ ਜਾਰੀ ਹੈ…",
+  "Open complete Shabad": "ਪੂਰਾ ਸ਼ਬਦ ਖੋਲ੍ਹੋ",
+  "GurbaniDB matches": "GurbaniDB ਵਿੱਚ ਮੇਲ",
+  "No GurbaniDB matches were returned. Try another Gurmukhi word.": "GurbaniDB ਵਿੱਚ ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਗੁਰਮੁਖੀ ਸ਼ਬਦ ਅਜ਼ਮਾਓ।",
+  "Previous": "ਪਿਛਲਾ",
+  "Read a Hukamnama by date": "ਤਾਰੀਖ਼ ਅਨੁਸਾਰ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ",
+  "Read date": "ਤਾਰੀਖ਼ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ",
+  "Hukamnama": "ਹੁਕਮਨਾਮਾ",
+  "Read today's Hukamnama or choose a date from the archive.": "ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ ਜਾਂ ਪੁਰਾਲੇਖ ਵਿੱਚੋਂ ਤਾਰੀਖ਼ ਚੁਣੋ।",
+  "Enter an Ang number from 1 to 1430, or try again when the library is available.": "੧ ਤੋਂ ੧੪੩੦ ਤੱਕ ਕੋਈ ਅੰਗ ਨੰਬਰ ਦਾਖ਼ਲ ਕਰੋ, ਜਾਂ ਲਾਇਬ੍ਰੇਰੀ ਉਪਲਬਧ ਹੋਣ 'ਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "No saved verses yet.": "ਹਾਲੇ ਕੋਈ ਤੁਕ ਸੰਭਾਲੀ ਨਹੀਂ।",
+};
+
+function translate(text) {
+  if (typeof text !== "string" || state.uiLanguage !== "pa") return text;
+  if (PA_TRANSLATIONS[text]) return PA_TRANSLATIONS[text];
+  const dynamicTranslations = [
+    [/^(\d+) available$/, "$1 ਉਪਲਬਧ"],
+    [/^(\d+) favorite\(s\)$/, "$1 ਮਨਪਸੰਦ"],
+    [/^(\d+) bookmark\(s\)$/, "$1 ਨਿਸ਼ਾਨ"],
+    [/^(\d+) result\(s\)$/, "$1 ਨਤੀਜੇ"],
+    [/^(\d+) source record\(s\)$/, "$1 ਸਰੋਤ ਰਿਕਾਰਡ"],
+    [/^(\d+) local track\(s\) in this session\.$/, "ਇਸ ਸੈਸ਼ਨ ਵਿੱਚ $1 ਸਥਾਨਕ ਟਰੈਕ ਹਨ।"],
+    [/^(\d+) local tracks$/, "$1 ਸਥਾਨਕ ਟਰੈਕ"],
+    [/^Verse (\d+) of (\d+)$/, "$2 ਵਿੱਚੋਂ ਤੁਕ $1"],
+    [/^Verse (\d+)$/, "ਤੁਕ $1"],
+    [/^Ang (\d+) of (\d+)$/, "$2 ਵਿੱਚੋਂ ਅੰਗ $1"],
+    [/^Ang (\d+) · Verse (\d+) of (\d+)$/, "ਅੰਗ $1 · $3 ਵਿੱਚੋਂ ਤੁਕ $2"],
+    [/^Ang (\d+) · Ang (\d+) · Verse (\d+) of (\d+)$/, "ਅੰਗ $1 · ਅੰਗ $2 · $4 ਵਿੱਚੋਂ ਤੁਕ $3"],
+    [/^(.+) · Ang (\d+) · Verse (\d+) of (\d+)$/, "$1 · ਅੰਗ $2 · $4 ਵਿੱਚੋਂ ਤੁਕ $3"],
+    [/^(.+) · Verse (\d+) of (\d+)$/, "$1 · $3 ਵਿੱਚੋਂ ਤੁਕ $2"],
+    [/^Sri Guru Granth Sahib Ji · Ang reader · Imported from (.+)$/, "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ · ਅੰਗ ਪਾਠ · ਸਰੋਤ: $1"],
+    [/^Sri Guru Granth Sahib Ji · Ang reader$/, "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ · ਅੰਗ ਪਾਠ"],
+    [/^Page (\d+) of (\d+)$/, "$2 ਵਿੱਚੋਂ ਸਫ਼ਾ $1"],
+    [/^Ragi: (.+)$/, "ਰਾਗੀ: $1"],
+    [/^Audio player for (.+)$/, "$1 ਲਈ ਆਡੀਓ ਪਲੇਅਰ"],
+    [/^Imported text · (.+)$/, "ਆਯਾਤ ਕੀਤਾ ਪਾਠ · $1"],
+    [/^Sri Guru Granth Sahib Ji · Ang (\d+)$/, "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ · ਅੰਗ $1"],
+    [/^Available Shabad Tuk starting with (.+)$/, "$1 ਅੱਖਰ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀਆਂ ਸ਼ਬਦ-ਤੁਕਾਂ"],
+    [/^Tuk beginning with (.+)$/, "$1 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਤੁਕ"],
+    [/^(\d+) Shabad Tuk\(s\) starting with (.+) on page (\d+) of (\d+)$/, "$2 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀਆਂ $1 ਸ਼ਬਦ-ਤੁਕਾਂ · ਸਫ਼ਾ $3 ਵਿੱਚੋਂ $4"],
+    [/^No Shabad Tuk starting with (.+) on this page\. Use Next to check more results\.$/, "ਇਸ ਸਫ਼ੇ 'ਤੇ $1 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਕੋਈ ਸ਼ਬਦ-ਤੁਕ ਨਹੀਂ। ਹੋਰ ਨਤੀਜਿਆਂ ਲਈ ਅਗਲਾ ਸਫ਼ਾ ਵੇਖੋ।"],
+    [/^No Shabad Tuk starting with (.+) was found\.$/, "$1 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਕੋਈ ਸ਼ਬਦ-ਤੁਕ ਨਹੀਂ ਮਿਲੀ।"],
+    [/^The catalog could not be loaded: (.+)\. Check your connection and try again\.$/, "ਪਾਠ-ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ: $1। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"],
+    [/^Bookmark verse (\d+)$/, "ਤੁਕ $1 ਸੰਭਾਲੋ"],
+    [/^Remove bookmark from verse (\d+)$/, "ਤੁਕ $1 ਵਿੱਚੋਂ ਨਿਸ਼ਾਨ ਹਟਾਓ"],
+    [/^The library returned (\d+)\.$/, "ਲਾਇਬ੍ਰੇਰੀ ਵੱਲੋਂ ਜਵਾਬ $1 ਮਿਲਿਆ।"],
+    [/^(.+) must contain a non-empty verses array\.$/, "$1 ਵਿੱਚ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤੁਕ ਹੋਣੀ ਲਾਜ਼ਮੀ ਹੈ।"],
+    [/^(.+), verse (\d+) is missing Gurmukhi text\.$/, "$1 ਦੀ ਤੁਕ $2 ਵਿੱਚ ਗੁਰਮੁਖੀ ਪਾਠ ਨਹੀਂ ਹੈ।"],
+    [/^Bani (\d+) needs a title and an id\.$/, "ਬਾਣੀ $1 ਲਈ ਸਿਰਲੇਖ ਅਤੇ ID ਲੋੜੀਂਦੇ ਹਨ।"],
+    [/^Invalid Ang number: (\d+)\.$/, "ਅੰਗ ਨੰਬਰ ਗਲਤ ਹੈ: $1।"],
+    [/^(\d+) non-audio file\(s\) were skipped\.$/, "$1 ਗੈਰ-ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ।"],
+    [/^Insert (.+)$/, "$1 ਪਾਓ"],
+    [/^Read (.+)$/, "$1 ਪੜ੍ਹੋ"],
+    [/^(.+) row (\d+)$/, "$1 ਕਤਾਰ $2"]
+  ];
+  for (const [pattern, replacement] of dynamicTranslations) {
+    if (pattern.test(text)) return text.replace(pattern, replacement);
+  }
+  return text;
+}
 
 function readBookmarks() {
   try {
@@ -81,14 +328,14 @@ function persistBookmarks() {
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = translate(text);
   return node;
 }
 
 function button(text, className, onClick, attrs = {}) {
   const node = el("button", className, text);
   node.type = "button";
-  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, translate(value)));
   node.addEventListener("click", onClick);
   return node;
 }
@@ -105,8 +352,8 @@ function setBusy(busy) {
 }
 
 function showError(error, container = app) {
-  const recovery = navigator.onLine === false ? "You appear to be offline; no cached text is available." : "Check your connection and try again.";
-  container.append(el("p", "status-message error", `${error.message} ${recovery}`));
+  const recovery = navigator.onLine === false ? translate("You appear to be offline; no cached text is available.") : translate("Check your connection and try again.");
+  container.append(el("p", "status-message error", `${translate(error.message)} ${recovery}`));
 }
 
 function pageShell(eyebrow, title, intro = "") {
@@ -192,7 +439,7 @@ function importControl() {
   const input = el("input", "import-input");
   input.type = "file";
   input.accept = ".json,application/json";
-  input.setAttribute("aria-label", "Import verified Gurbani JSON file");
+  input.setAttribute("aria-label", translate("Import verified Gurbani JSON file"));
   input.addEventListener("change", importVerifiedText);
   wrapper.append(input);
   return wrapper;
@@ -210,7 +457,7 @@ function renderHome() {
   dateTime.append(el("p", "hero-aside-label", "Your local time"));
   const clock = el("time", "hero-clock", "");
   clock.id = "home-clock";
-  clock.setAttribute("aria-label", "Current local time");
+  clock.setAttribute("aria-label", translate("Current local time"));
   const date = el("time", "hero-date", "");
   date.id = "home-date";
   dateTime.append(clock, date);
@@ -241,7 +488,7 @@ function renderHome() {
     { title: "ਮਨਪਸੰਦ", subtitle: "Favorites", detail: "ਸੰਭਾਲੇ ਪਾਠ ਅਤੇ ਬਾਣੀਆਂ", action: "ਵੇਖੋ →", icon: "♡", view: "favorites", className: "favorites-card" }
   ];
   featureItems.forEach((item) => {
-    const card = button("", `home-feature-card ${item.className}`, () => changeView(item.view), { "aria-label": `${item.subtitle}: ${item.action}` });
+    const card = button("", `home-feature-card ${item.className}`, () => changeView(item.view), { "aria-label": `${translate(item.subtitle)}: ${translate(item.action)}` });
     const icon = el("span", "feature-icon", item.icon);
     const body = el("span", "feature-copy");
     body.append(el("strong", "", item.title), el("small", "", item.subtitle), el("span", "feature-detail", item.detail), el("span", "feature-action", item.action));
@@ -257,6 +504,14 @@ function updateHomeDateTime(now = new Date()) {
   const clock = app.querySelector("#home-clock");
   const date = app.querySelector("#home-date");
   if (!clock || !date) return;
+
+  if (state.uiLanguage === "pa") {
+    clock.textContent = formatPunjabiTime(now);
+    clock.dateTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    date.textContent = formatPunjabiDate(now);
+    date.dateTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return;
+  }
 
   const locale = { en: "en-IN", pa: "pa-IN", hi: "hi-IN" }[state.uiLanguage] || "en-IN";
   const timeParts = new Intl.DateTimeFormat(locale, {
@@ -274,6 +529,22 @@ function updateHomeDateTime(now = new Date()) {
     year: "numeric"
   }).format(now);
   date.dateTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function punjabiDigits(value) {
+  return String(value).replace(/\d/g, (digit) => "੦੧੨੩੪੫੬੭੮੯"[Number(digit)]);
+}
+
+function formatPunjabiTime(date) {
+  const hour = date.getHours() % 12 || 12;
+  const period = date.getHours() < 12 ? "ਸਵੇਰੇ" : "ਸ਼ਾਮ";
+  return `${punjabiDigits(hour)}:${punjabiDigits(String(date.getMinutes()).padStart(2, "0"))}:${punjabiDigits(String(date.getSeconds()).padStart(2, "0"))} ${period}`;
+}
+
+function formatPunjabiDate(date) {
+  const weekdays = ["ਐਤਵਾਰ", "ਸੋਮਵਾਰ", "ਮੰਗਲਵਾਰ", "ਬੁੱਧਵਾਰ", "ਵੀਰਵਾਰ", "ਸ਼ੁੱਕਰਵਾਰ", "ਸ਼ਨੀਵਾਰ"];
+  const months = ["ਜਨਵਰੀ", "ਫ਼ਰਵਰੀ", "ਮਾਰਚ", "ਅਪ੍ਰੈਲ", "ਮਈ", "ਜੂਨ", "ਜੁਲਾਈ", "ਅਗਸਤ", "ਸਤੰਬਰ", "ਅਕਤੂਬਰ", "ਨਵੰਬਰ", "ਦਸੰਬਰ"];
+  return `${weekdays[date.getDay()]}, ${punjabiDigits(date.getDate())} ${months[date.getMonth()]} ${punjabiDigits(date.getFullYear())}`;
 }
 
 function renderBaniList(title, intro, items) {
@@ -556,7 +827,7 @@ function renderReader() {
   title.append(readerMeta);
   const tools = el("div", "reader-tools");
   const fontControls = el("div", "tool-group");
-  fontControls.setAttribute("aria-label", "Text size controls");
+  fontControls.setAttribute("aria-label", translate("Text size controls"));
   fontControls.append(button("A−", "tool-button", () => adjustFont(-2), { "aria-label": "Decrease text size" }));
   fontControls.append(button("A+", "tool-button", () => adjustFont(2), { "aria-label": "Increase text size" }));
   tools.append(fontControls);
@@ -582,7 +853,7 @@ function renderReader() {
 
   const progressBar = el("div", "reader-progress");
   progressBar.setAttribute("role", "progressbar");
-  progressBar.setAttribute("aria-label", "Reading progress");
+  progressBar.setAttribute("aria-label", translate("Reading progress"));
   progressBar.setAttribute("aria-valuemin", "0");
   progressBar.setAttribute("aria-valuemax", "100");
   progressBar.setAttribute("aria-valuenow", String(progress));
@@ -594,8 +865,8 @@ function renderReader() {
   const verseSearch = el("form", "verse-search");
   const searchInput = el("input", "search-input");
   searchInput.type = "search";
-  searchInput.placeholder = "Find text in this Bani";
-  searchInput.setAttribute("aria-label", "Search within this Bani");
+  searchInput.placeholder = translate("Find text in this Bani");
+  searchInput.setAttribute("aria-label", translate("Search within this Bani"));
   const searchButton = el("button", "action-button", "Find");
   searchButton.type = "submit";
   verseSearch.append(searchInput, searchButton);
@@ -634,14 +905,14 @@ function renderReader() {
     const entry = el("article", "verse-entry");
     entry.dataset.verseIndex = String(index);
     entry.id = `verse-${index + 1}`;
-    entry.setAttribute("aria-label", `Verse ${index + 1}`);
+    entry.setAttribute("aria-label", translate(`Verse ${index + 1}`));
     const verseId = item.verseId ?? item.verse?.verseId;
     const key = makeBookmarkKey(current.type, current.id, verseId ?? index);
     const savedVerse = state.bookmarks.some((saved) => saved.key === key);
     const markButton = button(savedVerse ? "★" : "☆", "verse-mark-button", () => {
       state.readerIndex = index;
       toggleBookmark();
-    }, { "aria-label": `${savedVerse ? "Remove bookmark from" : "Bookmark"} verse ${index + 1}`, "aria-pressed": String(savedVerse) });
+    }, { "aria-label": translate(`${savedVerse ? "Remove bookmark from" : "Bookmark"} verse ${index + 1}`), "aria-pressed": String(savedVerse) });
     const verse = el("p", `verse-line${item.header > 0 ? " has-header" : ""}${state.bookmarks.some((saved) => saved.key === key) ? " is-bookmarked" : ""}`, verseText(item));
     entry.append(markButton, verse);
     const transliteration = transliterationText(item);
@@ -671,14 +942,14 @@ function renderReader() {
     const percent = Math.max(1, Math.round(((index + 1) / current.verses.length) * 100));
     progressBar.setAttribute("aria-valuenow", String(percent));
     progressFill.style.width = `${percent}%`;
-    readerMeta.textContent = isAng
+    readerMeta.textContent = translate(isAng
       ? `Ang ${current.ang} · Verse ${index + 1} of ${current.verses.length}`
       : current.view === "hukam"
         ? `${current.dateText}${current.ang ? ` · Ang ${current.ang}` : ""} · Verse ${index + 1} of ${current.verses.length}`
-        : `Verse ${index + 1} of ${current.verses.length}`;
+        : `Verse ${index + 1} of ${current.verses.length}`);
     const activeBookmark = currentBookmark();
     const saved = activeBookmark && state.bookmarks.some((entry) => entry.key === activeBookmark.key);
-    verseBookmarkButton.textContent = saved ? "★ Saved verse" : "☆ Bookmark verse";
+    verseBookmarkButton.textContent = translate(saved ? "★ Saved verse" : "☆ Bookmark verse");
     verseBookmarkButton.classList.toggle("is-saved", Boolean(saved));
     verseBookmarkButton.setAttribute("aria-pressed", String(Boolean(saved)));
     const activeVerseKey = makeBookmarkKey(current.type, current.id, current.verses[index]?.verseId ?? current.verses[index]?.verse?.verseId ?? index);
@@ -692,14 +963,14 @@ function renderReader() {
       const savedCurrent = state.bookmarks.some((entry) => entry.key === activeVerseKey);
       markButton.textContent = savedCurrent ? "★" : "☆";
       markButton.classList.toggle("is-saved", savedCurrent);
-      markButton.setAttribute("aria-label", `${savedCurrent ? "Remove bookmark from" : "Bookmark"} verse ${index + 1}`);
+      markButton.setAttribute("aria-label", translate(`${savedCurrent ? "Remove bookmark from" : "Bookmark"} verse ${index + 1}`));
       markButton.setAttribute("aria-pressed", String(savedCurrent));
     }
   };
   state.readerControlUpdate = refreshControls;
   state.readerFavoriteUpdate = () => {
     const saved = state.favorites.some((favorite) => favorite.key === currentFavoriteKey(current));
-    favoriteButton.textContent = isAng ? (saved ? "★ Ang saved" : "☆ Save Ang") : (saved ? "★ Favorite" : "☆ Favorite Bani");
+    favoriteButton.textContent = translate(isAng ? (saved ? "★ Ang saved" : "☆ Save Ang") : (saved ? "★ Favorite" : "☆ Favorite Bani"));
     favoriteButton.classList.toggle("is-saved", saved);
     favoriteButton.setAttribute("aria-pressed", String(saved));
   };
@@ -738,7 +1009,7 @@ async function copyVerse(text) {
   try {
     await navigator.clipboard.writeText(text);
     const status = app.querySelector(".share-status");
-    if (status) status.textContent = "Verse copied.";
+    if (status) status.textContent = translate("Verse copied.");
   } catch {
     const status = el("p", "status-message error share-status", "Clipboard access is unavailable in this browser.");
     app.querySelector(".page-shell")?.append(status);
@@ -782,7 +1053,7 @@ function renderKirtan() {
   input.type = "file";
   input.accept = "audio/*";
   input.multiple = true;
-  input.setAttribute("aria-label", "Add authorized audio files");
+  input.setAttribute("aria-label", translate("Add authorized audio files"));
   input.addEventListener("change", (event) => {
     const files = [...event.currentTarget.files];
     const rejected = files.filter((file) => !file.type.startsWith("audio/"));
@@ -795,7 +1066,7 @@ function renderKirtan() {
     }));
     audioState.currentIndex = audioState.tracks.length ? 0 : -1;
     renderKirtan();
-    if (rejected.length) app.querySelector(".audio-message").textContent = `${rejected.length} non-audio file(s) were skipped.`;
+    if (rejected.length) app.querySelector(".audio-message").textContent = translate(`${rejected.length} non-audio file(s) were skipped.`);
   });
   picker.append(input);
   shell.append(picker);
@@ -826,7 +1097,7 @@ function renderKirtan() {
     ragiInput.value = track.ragi;
     ragiInput.addEventListener("change", () => {
       track.ragi = ragiInput.value.trim();
-      ragiInfo.textContent = track.ragi ? `Ragi: ${track.ragi}` : "Ragi information not provided";
+      ragiInfo.textContent = translate(track.ragi ? `Ragi: ${track.ragi}` : "Ragi information not provided");
     });
     ragiField.append(ragiLabel, ragiInput);
     const ragiInfo = el("p", "reader-meta", track.ragi ? `Ragi: ${track.ragi}` : "Ragi information not provided");
@@ -849,7 +1120,7 @@ function renderKirtan() {
     audio.controls = true;
     audio.preload = "metadata";
     audio.src = track.url;
-    audio.setAttribute("aria-label", `Audio player for ${track.title}`);
+    audio.setAttribute("aria-label", translate(`Audio player for ${track.title}`));
     player.append(audio);
     shell.append(player);
     const playlist = el("ol", "bookmarks-list");
@@ -952,7 +1223,7 @@ function renderSettings() {
   languageCard.append(el("p", "", "Interface language"));
   const language = document.createElement("select");
   language.className = "setting-control";
-  language.setAttribute("aria-label", "Interface language");
+  language.setAttribute("aria-label", translate("Interface language"));
   [["en", "English"], ["pa", "ਪੰਜਾਬੀ"], ["hi", "हिन्दी"]].forEach(([value, label]) => {
     const option = el("option", "", label);
     option.value = value;
@@ -963,7 +1234,11 @@ function renderSettings() {
     state.uiLanguage = language.value;
     localStorage.setItem("gurbani-ui-language", state.uiLanguage);
     document.documentElement.lang = state.uiLanguage === "pa" ? "pa" : state.uiLanguage;
+    document.title = translate("Gurbani Sahib | A peaceful place to read");
+    localizeStaticContent();
     localizeNavigation();
+    syncThemeButton(document.documentElement.dataset.theme !== "light");
+    renderView();
   });
   languageCard.append(language);
   grid.append(languageCard);
@@ -980,7 +1255,7 @@ function renderSettings() {
   spacing.max = "2.6";
   spacing.step = "0.1";
   spacing.value = String(state.lineSpacing);
-  spacing.setAttribute("aria-label", "Reading line spacing");
+  spacing.setAttribute("aria-label", translate("Reading line spacing"));
   spacing.addEventListener("input", () => {
     state.lineSpacing = Number(spacing.value);
     localStorage.setItem("gurbani-line-spacing", String(state.lineSpacing));
@@ -993,7 +1268,7 @@ function renderSettings() {
   const autoplay = document.createElement("input");
   autoplay.type = "checkbox";
   autoplay.checked = state.audioAutoplay;
-  autoplay.setAttribute("aria-label", "Enable audio autoplay");
+  autoplay.setAttribute("aria-label", translate("Enable audio autoplay"));
   autoplay.addEventListener("change", () => {
     state.audioAutoplay = autoplay.checked;
     localStorage.setItem("gurbani-audio-autoplay", String(state.audioAutoplay));
@@ -1011,9 +1286,11 @@ function resetPreferences() {
   state.translation = "pa";
   state.lineSpacing = 1.95;
   state.audioAutoplay = false;
-  state.uiLanguage = "en";
+  state.uiLanguage = "pa";
   delete document.documentElement.dataset.theme;
-  document.documentElement.lang = "en";
+  document.documentElement.lang = "pa";
+  document.title = translate("Gurbani Sahib | A peaceful place to read");
+  localizeStaticContent();
   syncThemeButton(true);
   localizeNavigation();
   renderSettings();
@@ -1029,7 +1306,19 @@ function localizeNavigation() {
     const label = labels[state.uiLanguage]?.[index] || labels.en[index];
     const labelElement = nav.querySelector(".nav-label");
     if (labelElement) labelElement.textContent = label;
-    nav.setAttribute("aria-label", labels.en[index]);
+    nav.setAttribute("aria-label", label);
+  });
+}
+
+function localizeStaticContent() {
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = translate(node.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
+    node.setAttribute("aria-label", translate(node.dataset.i18nAriaLabel));
   });
 }
 
@@ -1049,7 +1338,7 @@ function makeGurmukhiKeyboard(input) {
     rows.forEach((letters, index) => {
       const row = el("div", "keyboard-row");
       row.setAttribute("role", "group");
-      row.setAttribute("aria-label", `${groupName} row ${index + 1}`);
+      row.setAttribute("aria-label", translate(`${groupName} row ${index + 1}`));
       letters.forEach((letter) => {
         const key = button(letter, "gurmukhi-key", () => insertText(letter), { "aria-label": `Insert ${letter}` });
         key.addEventListener("pointerdown", (event) => event.preventDefault());
@@ -1058,8 +1347,8 @@ function makeGurmukhiKeyboard(input) {
       keyboard.append(row);
     });
   };
-  appendRows(GURMUKHI_KEY_ROWS, "੩੫ ਅੱਖਰ · 35 Gurmukhi Akhar");
-  appendRows(GURMUKHI_MARK_ROWS, "ਮਾਤਰਾਂ ਅਤੇ ਨਿਸ਼ਾਨ · Matras and signs");
+  appendRows(GURMUKHI_KEY_ROWS, "੩੫ ਗੁਰਮੁਖੀ ਅੱਖਰ");
+  appendRows(GURMUKHI_MARK_ROWS, "ਮਾਤਰਾਂ ਅਤੇ ਨਿਸ਼ਾਨ");
   const controls = el("div", "keyboard-row keyboard-actions");
   const space = button("Space", "gurmukhi-key keyboard-wide-key", () => insertText(" "), { "aria-label": "Insert a space" });
   const backspace = button("⌫", "gurmukhi-key keyboard-action-key", () => {
@@ -1102,8 +1391,8 @@ function renderSearch() {
   input.type = "search";
   input.name = "query";
   input.autocomplete = "off";
-  input.placeholder = "Gurmukhi, transliteration, or translation";
-  input.setAttribute("aria-label", "Search Gurbani text");
+  input.placeholder = translate("Gurmukhi, transliteration, or translation");
+  input.setAttribute("aria-label", translate("Search Gurbani text"));
   input.value = state.searchQuery;
   const submit = el("button", "action-button primary", "Search");
   submit.type = "submit";
@@ -1111,7 +1400,7 @@ function renderSearch() {
   const keyboardToggle = button("Show Gurmukhi keyboard", "action-button keyboard-toggle", () => {
     const show = keyboard.hidden;
     keyboard.hidden = !show;
-    keyboardToggle.textContent = show ? "Hide Gurmukhi keyboard" : "Show Gurmukhi keyboard";
+    keyboardToggle.textContent = translate(show ? "Hide Gurmukhi keyboard" : "Show Gurmukhi keyboard");
     keyboardToggle.setAttribute("aria-expanded", String(show));
   }, { "aria-expanded": "false", "aria-controls": "gurmukhi-keyboard" });
   const keyboard = makeGurmukhiKeyboard(input);
@@ -1296,7 +1585,9 @@ async function loadHukamnama(dateValue = "") {
     if (!shabad?.verses?.length) throw new Error("No Hukamnama was returned for that date.");
     const gregorian = data.date?.gregorian;
     const date = gregorian ? new Date(gregorian.year, gregorian.month - 1, gregorian.date) : new Date();
-    const dateText = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" }).format(date);
+    const dateText = state.uiLanguage === "pa"
+      ? formatPunjabiDate(date)
+      : new Intl.DateTimeFormat(state.uiLanguage === "hi" ? "hi-IN" : "en-IN", { year: "numeric", month: "long", day: "numeric" }).format(date);
     const dateISO = gregorian ? `${gregorian.year}-${String(gregorian.month).padStart(2, "0")}-${String(gregorian.date).padStart(2, "0")}` : localDateValue();
     setCurrentReader("shabad", Number(shabad.shabadInfo?.shabadId), "Hukamnama", shabad.verses, {
       view: "hukam",
@@ -1425,13 +1716,15 @@ themeToggle.addEventListener("click", () => {
 
 function syncThemeButton(dark) {
   themeToggle.setAttribute("aria-pressed", String(dark));
-  themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
-  themeToggle.querySelector(".theme-label").textContent = dark ? "Light mode" : "Dark mode";
+  themeToggle.title = translate(dark ? "Switch to light mode" : "Switch to dark mode");
+  themeToggle.querySelector(".theme-label").textContent = translate(dark ? "Light mode" : "Dark mode");
 }
 
 async function initialize() {
-  if (!["en", "pa", "hi"].includes(state.uiLanguage)) state.uiLanguage = "en";
+  if (!["en", "pa", "hi"].includes(state.uiLanguage)) state.uiLanguage = "pa";
   document.documentElement.lang = state.uiLanguage === "pa" ? "pa" : state.uiLanguage;
+  document.title = translate("Gurbani Sahib | A peaceful place to read");
+  localizeStaticContent();
   localizeNavigation();
   try {
     const catalog = await fetchJSON("/banis");
