@@ -125,6 +125,7 @@ main { min-height: calc(100vh - 202px); }
 .action-button:hover:not(:disabled) { border-color: var(--saffron); }
 .action-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .search-form { display: flex; max-width: 760px; gap: 9px; margin-top: 24px; }
+.search-source { min-width: 210px; min-height: 47px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink); font-family: inherit; }
 .keyboard-toggle { margin-top: 12px; }
 .keyboard-group-label { margin: 2px 0 -3px; color: var(--muted); font-size: 12px; text-align: center; }
 .gurmukhi-keyboard { display: grid; max-width: 760px; gap: 7px; margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
@@ -223,6 +224,7 @@ main { min-height: calc(100vh - 202px); }
 @media (max-width: 440px) {
   .bani-grid { grid-template-columns: 1fr; }
   .search-form { flex-direction: column; }
+  .search-source { width: 100%; }
   .search-form .action-button { width: 100%; }
   .gurmukhi-keyboard { padding: 8px; }
   .keyboard-row { gap: 4px; }

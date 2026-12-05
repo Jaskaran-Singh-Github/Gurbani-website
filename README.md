@@ -71,7 +71,7 @@ Gurbani Kirtan links to the [SGPC Amritsar YouTube channel](https://www.youtube.
 
 The same page also accepts audio files selected from the user's device. The native browser player supplies real playback, seek, time, and volume controls; nothing plays until an actual file is selected. Local file URLs and playlist contents are session-only. The app does not bundle recordings or assert a Ragi attribution that was not provided.
 
-The Gurbani Search page has an on-screen keyboard with the 35 traditional Gurmukhi Akhar. Searching a single Akhar lists Shabad Tuks that begin with it; entering multiple characters uses the regular text search. Results are paginated.
+The Gurbani Search page has an on-screen keyboard with the 35 traditional Gurmukhi Akhar. Search with the opening letters of Shabad words to find matching Shabads in Sri Guru Granth Sahib Ji (Ang 1–1430). Results are paginated through the complete match set.
 
 ## Local preferences
 

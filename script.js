@@ -1,6 +1,7 @@
 "use strict";
 
 const API_ROOT = "https://api.banidb.com/v2";
+const SGGS_MAX_ANG = 1430;
 const NITNEM = [
   { id: 2, name: "Japji Sahib", period: "Morning" },
   { id: 4, name: "Jaap Sahib", period: "Morning" },
@@ -36,6 +37,7 @@ const state = {
   readerControlUpdate: null,
   readerFavoriteUpdate: null,
   searchQuery: "",
+  searchScope: "G",
   readerSize: Number(localStorage.getItem("gurbani-reader-size")) || 25,
   bookmarks: readBookmarks(),
   favorites: readStoredArray("gurbani-favorites"),
@@ -230,6 +232,10 @@ const PA_TRANSLATIONS = {
   "Search verified GurbaniDB text in Gurmukhi, or search imported and currently loaded text by transliteration and available translations.": "Gurmukhi ਵਿੱਚ GurbaniDB ਦੇ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਦੀ ਖੋਜ ਕਰੋ, ਜਾਂ ਆਯਾਤ ਕੀਤੇ ਅਤੇ ਲੋਡ ਕੀਤੇ ਪਾਠ ਨੂੰ ਲਿਪੀਅੰਤਰਨ ਅਤੇ ਉਪਲਬਧ ਅਨੁਵਾਦਾਂ ਰਾਹੀਂ ਲੱਭੋ।",
   "Gurmukhi, transliteration, or translation": "ਗੁਰਮੁਖੀ, ਲਿਪੀਅੰਤਰਨ ਜਾਂ ਅਨੁਵਾਦ",
   "Search Gurbani text": "ਗੁਰਬਾਣੀ ਪਾਠ ਖੋਜੋ",
+  "Search within Sri Guru Granth Sahib Ji (Ang 1–1430). Enter opening letters of Shabad words; all matches are paginated.": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (ਅੰਗ ੧–੧੪੩੦) ਵਿੱਚ ਖੋਜੋ। ਸ਼ਬਦਾਂ ਦੇ ਮੁੱਢਲੇ ਅੱਖਰ ਲਿਖੋ; ਸਾਰੇ ਨਤੀਜੇ ਪੰਨਿਆਂ ਵਿੱਚ ਵੇਖੋ।",
+  "Search source": "ਖੋਜ ਦਾ ਸਰੋਤ",
+  "Sri Guru Granth Sahib Ji": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+  "All Gurbani": "ਸਾਰੀ ਗੁਰਬਾਣੀ",
   "Show Gurmukhi keyboard": "ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ ਵਿਖਾਓ",
   "Use one of the 35 Akhar to find Shabad Tuk starting with that letter, or enter more text for a regular Gurbani search.": "ਉਸ ਅੱਖਰ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਸ਼ਬਦ-ਤੁਕ ਲੱਭਣ ਲਈ ੩੫ ਅੱਖਰਾਂ ਵਿੱਚੋਂ ਕੋਈ ਇੱਕ ਚੁਣੋ, ਜਾਂ ਆਮ ਗੁਰਬਾਣੀ ਖੋਜ ਲਈ ਹੋਰ ਲਿਖਤ ਦਾਖ਼ਲ ਕਰੋ।",
   "Enter a Gurmukhi search term.": "ਗੁਰਮੁਖੀ ਵਿੱਚ ਖੋਜ ਸ਼ਬਦ ਲਿਖੋ।",
@@ -1374,16 +1380,6 @@ function makeGurmukhiKeyboard(input) {
   return keyboard;
 }
 
-function firstGurmukhiAkhar(text) {
-  const first = Array.from(text.normalize("NFC").trim())[0];
-  return GURMUKHI_AKHAR.has(first) ? first : "";
-}
-
-function verseStartsWithAkhar(text, akhar) {
-  const first = Array.from(text.normalize("NFC").trim().replace(/^[\s॥।]+/u, ""))[0];
-  return first === akhar;
-}
-
 function renderSearch() {
   const shell = pageShell("Find Gurbani", "Gurbani Search", "Search verified GurbaniDB text in Gurmukhi, or search imported and currently loaded text by transliteration and available translations.");
   const form = el("form", "search-form");
@@ -1404,8 +1400,23 @@ function renderSearch() {
     keyboardToggle.setAttribute("aria-expanded", String(show));
   }, { "aria-expanded": "false", "aria-controls": "gurmukhi-keyboard" });
   const keyboard = makeGurmukhiKeyboard(input);
-  const help = el("p", "form-help", "Use one of the 35 Akhar to find Shabad Tuk starting with that letter, or enter more text for a regular Gurbani search.");
+  const help = el("p", "form-help", "Search within Sri Guru Granth Sahib Ji (Ang 1–1430). Enter opening letters of Shabad words; all matches are paginated.");
   const results = el("div", "search-results");
+  let liveSearchTimer = null;
+  input.addEventListener("input", () => {
+    window.clearTimeout(liveSearchTimer);
+    state.searchRequest += 1;
+    state.searchQuery = input.value;
+    const normalized = input.value.trim().normalize("NFC");
+    const hasGurmukhiPrefix = /[\u0a00-\u0a7f]/u.test(normalized);
+    if (hasGurmukhiPrefix) {
+      liveSearchTimer = window.setTimeout(() => {
+        searchGurbani(normalized, results, submit, 1);
+      }, 180);
+    } else {
+      results.replaceChildren();
+    }
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     state.searchQuery = input.value;
@@ -1424,30 +1435,22 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
     results.append(el("p", "status-message", "Enter a Gurmukhi search term."));
     return;
   }
-  const searchChars = Array.from(normalized);
-  const firstAkhar = searchChars.length === 1 ? firstGurmukhiAkhar(normalized) : "";
-  const startsWithAkhar = Boolean(firstAkhar);
   const requestId = ++state.searchRequest;
   submit.disabled = true;
   const localMatches = [];
   const lower = normalized.toLocaleLowerCase();
-  state.importedBanis.forEach((bani) => {
-    bani.verses.forEach((verse, index) => {
-      const haystack = [verseText(verse), transliterationText(verse), translationText(verse, "pa"), translationText(verse, "hi"), translationText(verse, "en")].join(" ").toLocaleLowerCase();
-      const matches = startsWithAkhar ? verseStartsWithAkhar(verseText(verse), firstAkhar) : haystack.includes(lower);
-      if (matches) localMatches.push({ verse, index, bani });
-    });
-  });
-  if (state.availableRecord) {
-    state.availableRecord.verses.forEach((verse, index) => {
-      const haystack = [verseText(verse), transliterationText(verse), translationText(verse, "pa"), translationText(verse, "hi"), translationText(verse, "en")].join(" ").toLocaleLowerCase();
-      const matches = startsWithAkhar ? verseStartsWithAkhar(verseText(verse), firstAkhar) : haystack.includes(lower);
-      if (matches) localMatches.push({ verse, index, record: state.availableRecord });
-    });
+  const isGurmukhi = /[\u0a00-\u0a7f]/u.test(normalized);
+  if (!isGurmukhi && state.availableRecord?.type === "ang") {
+    const currentAng = Number(state.availableRecord.ang);
+    if (currentAng >= 1 && currentAng <= SGGS_MAX_ANG) {
+      state.availableRecord.verses.forEach((verse, index) => {
+        const haystack = [verseText(verse), transliterationText(verse), translationText(verse, "pa"), translationText(verse, "hi"), translationText(verse, "en")].join(" ").toLocaleLowerCase();
+        if (haystack.includes(lower)) localMatches.push({ verse, index, record: state.availableRecord });
+      });
+    }
   }
   if (localMatches.length) {
-    const heading = startsWithAkhar ? `Available Shabad Tuk starting with ${firstAkhar}` : "Matches in available text";
-    results.append(sectionHeading(heading, `${localMatches.length} result(s)`));
+    results.append(sectionHeading("Matches in available text", `${localMatches.length} result(s)`));
     const list = el("ul", "result-list");
     localMatches.slice(0, 100).forEach(({ verse, index, bani, record }) => {
       const li = el("li");
@@ -1477,7 +1480,6 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
     results.append(list);
   }
 
-  const isGurmukhi = /[\u0a00-\u0a7f]/u.test(normalized);
   if (!isGurmukhi) {
     results.append(el("p", "form-help", localMatches.length ? "These results only match text imported or loaded in this browser." : "No match in currently loaded or imported text. Use a Gurmukhi query to search GurbaniDB."));
     submit.disabled = false;
@@ -1485,23 +1487,30 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
   }
   results.append(el("p", "status-message", "Searching GurbaniDB…"));
   try {
-    const searchType = startsWithAkhar ? 0 : 2;
-    const searchTerm = startsWithAkhar ? firstAkhar : normalized;
-    const data = await fetchJSON(`/search/${encodeURIComponent(searchTerm)}?searchtype=${searchType}&page=${pageNumber}`);
+    const searchTerm = normalized;
+    const sourceParam = state.searchScope === "G" ? "&source=G" : "";
+    const data = await fetchJSON(`/search/${encodeURIComponent(searchTerm)}?searchtype=0&page=${pageNumber}&results=100${sourceParam}`);
     if (requestId !== state.searchRequest) return;
     results.querySelector(".status-message")?.remove();
     const apiVerses = Array.isArray(data.verses) ? data.verses : [];
-    const verses = startsWithAkhar ? apiVerses.filter((item) => verseStartsWithAkhar(verseText(item), firstAkhar)) : apiVerses;
+    const sourceFilteredVerses = apiVerses.filter((item) => {
+      const ang = Number(item.pageNo);
+      return item.source?.sourceId === "G" && ang >= 1 && ang <= SGGS_MAX_ANG;
+    });
+    const shabads = new Map();
+    sourceFilteredVerses.forEach((item) => {
+      const shabadId = item.shabadId ?? item.shabad?.shabadId;
+      if (shabadId && !shabads.has(String(shabadId))) shabads.set(String(shabadId), item);
+    });
+    const shabadResults = [...shabads.values()];
     const totalPages = Number(data.resultsInfo?.pages?.totalPages) || 1;
     const activePage = Number(data.resultsInfo?.pages?.page) || pageNumber;
-    if (verses.length) {
-      const detail = startsWithAkhar
-        ? `${verses.length} Shabad Tuk(s) starting with ${firstAkhar} on page ${activePage} of ${totalPages}`
-        : `${data.resultsInfo?.totalResults ?? verses.length} result(s)`;
-      const heading = startsWithAkhar ? `Tuk beginning with ${firstAkhar}` : "GurbaniDB matches";
+    if (shabadResults.length) {
+      const detail = `${shabadResults.length} Shabad(s) on page ${activePage} of ${totalPages} · ${data.resultsInfo?.totalResults ?? sourceFilteredVerses.length} matching Tuk(s)`;
+      const heading = "Shabads";
       results.append(sectionHeading(heading, detail));
       const list = el("ul", "result-list");
-      verses.forEach((item) => {
+      shabadResults.forEach((item) => {
         const li = el("li");
         const shabadId = item.shabadId ?? item.shabad?.shabadId;
         const line = verseText(item);
@@ -1515,12 +1524,7 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
       });
       results.append(list);
     } else if (!localMatches.length) {
-      const message = startsWithAkhar
-        ? totalPages > activePage
-          ? `No Shabad Tuk starting with ${firstAkhar} on this page. Use Next to check more results.`
-          : `No Shabad Tuk starting with ${firstAkhar} was found.`
-        : "No GurbaniDB matches were returned. Try another Gurmukhi word.";
-      results.append(el("p", "status-message", message));
+      results.append(el("p", "status-message", "No GurbaniDB matches were returned. Try another opening Gurmukhi letter."));
     }
     if (totalPages > 1) {
       const pagination = el("div", "reader-pagination");
@@ -1538,7 +1542,7 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
       else results.append(el("p", "status-message error", `GurbaniDB search unavailable (${error.message}); showing only available-text matches.`));
     }
   } finally {
-    submit.disabled = false;
+    if (requestId === state.searchRequest) submit.disabled = false;
   }
 }
 
