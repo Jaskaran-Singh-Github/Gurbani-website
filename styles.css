@@ -9,6 +9,8 @@
   --saffron: #e6b24e;
   --saffron-deep: #ffd26b;
   --saffron-wash: #453b2b;
+  --search-highlight-bg: #f3bb46;
+  --search-highlight-ink: #14243a;
   --green: #73cfad;
   --green-wash: #203d3a;
   --navy: #10263f;
@@ -29,6 +31,8 @@
   --saffron: #c58f2f;
   --saffron-deep: #805a17;
   --saffron-wash: #f2e6cf;
+  --search-highlight-bg: #f5ca68;
+  --search-highlight-ink: #192b44;
   --green: #267156;
   --green-wash: #dcece5;
   --danger: #a64232;
@@ -144,6 +148,8 @@ main { min-height: calc(100vh - 202px); }
 .result-button { width: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); cursor: pointer; text-align: left; }
 .result-button:hover { border-color: var(--saffron); }
 .result-text { display: block; font-family: var(--gurmukhi-font); font-size: 20px; line-height: 1.8; }
+.result-text mark, .result-match mark, .verse-line mark, .translation-line mark { border-radius: 2px; padding: 0 .1em; background: var(--search-highlight-bg); color: var(--search-highlight-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.result-match { display: block; margin-top: 5px; color: var(--muted); font-size: 14px; }
 .result-detail { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
 .ang-form { display: flex; max-width: 540px; align-items: end; gap: 9px; margin: 25px 0; }
 .archive-form { display: flex; align-items: end; gap: 9px; margin: 0 0 24px; padding: 15px; border: 1px solid var(--line); background: var(--surface); }
@@ -319,6 +325,7 @@ main { min-height: calc(100vh - 106px); }
 .reader-progress { position: sticky; z-index: 3; top: 65px; width: 100%; height: 4px; margin: 12px auto; }
 .verse-list { max-width: 970px; margin: 8px auto 0; }
 .verse-entry { position: relative; scroll-margin-top: 115px; padding: 11px 28px 20px; border-bottom: 1px solid var(--line); text-align: center; }
+.verse-entry.is-search-match { background: linear-gradient(90deg, transparent, var(--saffron-wash) 16%, var(--saffron-wash) 84%, transparent); }
 .verse-entry.is-current { border-bottom-color: color-mix(in srgb, var(--saffron) 42%, var(--line)); }
 .verse-line { padding: 3px 0; border: 0; font-size: var(--reader-size, 25px); }
 .verse-line.has-header { margin-top: 4px; border-top: 0; }
@@ -537,6 +544,37 @@ main { min-height: calc(100vh - 106px); }
   .home-feature-card {
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 480px) {
+  .sidebar { box-shadow: 0 10px 24px rgb(0 0 0 / 16%); }
+  .sidebar .main-nav { gap: 6px; padding: 3px 12px 10px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .sidebar .nav-link { min-height: 38px; padding-inline: 11px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; scroll-snap-align: start; }
+  .sidebar .nav-link:hover, .sidebar .nav-link.is-active { border-color: rgb(230 178 78 / 35%); background: rgb(230 178 78 / 14%); color: #fff; }
+  .topbar { min-height: 56px; gap: 10px; padding-inline: 16px; }
+  .topbar-search { min-height: 40px; padding-inline: 11px; }
+  .topbar-search input { font-size: 16px; }
+  .font-scale-group { min-height: 38px; }
+  .font-scale-group button { min-width: 28px; min-height: 36px; }
+  .topbar .theme-button { width: 36px; min-height: 36px; }
+  .page-shell { width: min(calc(100% - 32px), 440px); padding-top: 18px; padding-bottom: 38px; }
+  .footer-details { width: min(calc(100% - 32px), 440px); }
+  .home-hero { padding-inline: 16px; }
+  .home-prayer-card, .home-feature-card { border-radius: 14px; }
+  .home-feature-card { padding: 14px; }
+  .result-button { padding: 15px; border-radius: 12px; }
+  .reader-top .page-heading { font-size: clamp(25px, 7vw, 29px); }
+  .reader-tools { gap: 8px; }
+  .bookmark-button { min-height: 42px; }
+  .verse-entry { padding-inline: 12px; }
+  .reader-pagination { gap: 6px; }
+  .reader-pagination .action-button { min-height: 40px; padding-inline: 10px; }
+}
+
+@media (display-mode: standalone) {
+  html, body { min-height: 100vh; min-height: 100dvh; }
+  .sidebar { padding-top: env(safe-area-inset-top); }
+  .site-footer { padding-bottom: env(safe-area-inset-bottom); }
 }
 
 @keyframes sacred-float {

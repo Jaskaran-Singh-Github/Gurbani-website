@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Gurbani Sahib",
+  "short_name": "Gurbani",
+  "description": "A peaceful place to read Gurbani and Nitnem.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#101e35",
+  "theme_color": "#10263f",
+  "icons": [
+    {
+      "src": "assets/gurbani-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/gurbani-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/gurbani-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -16,6 +16,10 @@ py -m http.server 8000
 
 Open `http://localhost:8000`. The app uses the public GurbaniDB v2 API at `https://api.banidb.com/v2` for its catalog, Bani text, Angs, Gurbani search, and Hukamnama. This is a community service, so network availability and the response's available languages are not guaranteed. The site shows an error when the service is unreachable; it does not fabricate verses or audio.
 
+## Install on mobile
+
+Deploy the site over HTTPS, open it in a supported mobile browser, and choose **Install app** or **Add to Home Screen** from the browser menu. Launch Gurbani Sahib from the new home-screen icon for a standalone, app-like window. The app shell is cached for faster repeat launches; GurbaniDB content and live Kirtan still require an internet connection.
+
 Review the API and data terms before redistribution:
 
 - API project: <https://github.com/KhalisFoundation/banidb-api>
@@ -71,7 +75,7 @@ Gurbani Kirtan links to the [SGPC Amritsar YouTube channel](https://www.youtube.
 
 The same page also accepts audio files selected from the user's device. The native browser player supplies real playback, seek, time, and volume controls; nothing plays until an actual file is selected. Local file URLs and playlist contents are session-only. The app does not bundle recordings or assert a Ragi attribution that was not provided.
 
-The Gurbani Search page has an on-screen keyboard with the 35 traditional Gurmukhi Akhar. Search with the opening letters of Shabad words to find matching Shabads in Sri Guru Granth Sahib Ji (Ang 1–1430). Results are paginated through the complete match set.
+The Gurbani Search page has an on-screen keyboard with the 35 traditional Gurmukhi Akhar. Search with the opening letters of Shabad words to find matching Shabads in Sri Guru Granth Sahib Ji (Ang 1–1430). Matching text is highlighted in results and remains highlighted on the corresponding verse when opened; results are paginated through the complete match set.
 
 ## Local preferences
 

@@ -338,6 +338,39 @@ function el(tag, className, text) {
   return node;
 }
 
+function appendHighlightedText(container, text, query) {
+  const normalizedText = text.normalize("NFC");
+  const normalizedQuery = query.trim().normalize("NFC").toLocaleLowerCase();
+  const lowerText = normalizedText.toLocaleLowerCase();
+  let start = 0;
+  let matchIndex = lowerText.indexOf(normalizedQuery);
+
+  if (!normalizedQuery || matchIndex < 0) {
+    container.textContent = text;
+    return;
+  }
+
+  while (matchIndex >= 0) {
+    container.append(document.createTextNode(normalizedText.slice(start, matchIndex)));
+    const mark = document.createElement("mark");
+    mark.textContent = normalizedText.slice(matchIndex, matchIndex + normalizedQuery.length);
+    container.append(mark);
+    start = matchIndex + normalizedQuery.length;
+    matchIndex = lowerText.indexOf(normalizedQuery, start);
+  }
+  container.append(document.createTextNode(normalizedText.slice(start)));
+}
+
+function containsSearchText(text, query) {
+  const normalizedQuery = query.trim().normalize("NFC").toLocaleLowerCase();
+  return Boolean(normalizedQuery) && text.normalize("NFC").toLocaleLowerCase().includes(normalizedQuery);
+}
+
+function matchingSearchText(item, query) {
+  return [transliterationText(item), translationText(item, "pa"), translationText(item, "hi"), translationText(item, "en")]
+    .find((text) => containsSearchText(text, query)) || "";
+}
+
 function button(text, className, onClick, attrs = {}) {
   const node = el("button", className, text);
   node.type = "button";
@@ -695,7 +728,7 @@ async function loadBani(id, title) {
   }
 }
 
-async function loadShabad(id, title = "Shabad", view = "search", targetVerseId = null) {
+async function loadShabad(id, title = "Shabad", view = "search", targetVerseId = null, searchQuery = "") {
   if (!Number.isFinite(Number(id))) return;
   setBusy(true);
   app.replaceChildren(el("div", "loading-state", ""));
@@ -703,11 +736,16 @@ async function loadShabad(id, title = "Shabad", view = "search", targetVerseId =
     const data = await fetchJSON(`/shabads/${encodeURIComponent(id)}`);
     const verses = data.verses || data.shabad || [];
     if (!verses.length) throw new Error("The complete Shabad was not returned.");
-    setCurrentReader("shabad", Number(id), data.shabadInfo?.unicode || title, verses, { view, navigation: data.navigation });
-    if (targetVerseId !== null) {
-      const index = verses.findIndex((verse) => (verse.verseId ?? verse.verse?.verseId) === targetVerseId);
-      if (index >= 0) scrollToVerse(index);
-    }
+    const targetIndex = targetVerseId === null
+      ? -1
+      : verses.findIndex((verse) => String(verse.verseId ?? verse.verse?.verseId) === String(targetVerseId));
+    setCurrentReader("shabad", Number(id), data.shabadInfo?.unicode || title, verses, {
+      view,
+      navigation: data.navigation,
+      searchQuery,
+      highlightedVerseIndex: searchQuery && targetIndex >= 0 ? targetIndex : null
+    });
+    if (targetIndex >= 0) scrollToVerse(targetIndex);
   } catch (error) {
     app.replaceChildren();
     showError(error);
@@ -908,7 +946,8 @@ function renderReader() {
   const verseEntries = [];
   const verseMarkButtons = [];
   current.verses.forEach((item, index) => {
-    const entry = el("article", "verse-entry");
+    const searchQuery = current.highlightedVerseIndex === index ? current.searchQuery || "" : "";
+    const entry = el("article", `verse-entry${searchQuery ? " is-search-match" : ""}`);
     entry.dataset.verseIndex = String(index);
     entry.id = `verse-${index + 1}`;
     entry.setAttribute("aria-label", translate(`Verse ${index + 1}`));
@@ -919,12 +958,34 @@ function renderReader() {
       state.readerIndex = index;
       toggleBookmark();
     }, { "aria-label": translate(`${savedVerse ? "Remove bookmark from" : "Bookmark"} verse ${index + 1}`), "aria-pressed": String(savedVerse) });
-    const verse = el("p", `verse-line${item.header > 0 ? " has-header" : ""}${state.bookmarks.some((saved) => saved.key === key) ? " is-bookmarked" : ""}`, verseText(item));
+    const text = verseText(item);
+    const verse = el("p", `verse-line${item.header > 0 ? " has-header" : ""}${state.bookmarks.some((saved) => saved.key === key) ? " is-bookmarked" : ""}`);
+    appendHighlightedText(verse, text, searchQuery);
     entry.append(markButton, verse);
     const transliteration = transliterationText(item);
-    if (transliteration) entry.append(el("p", "translation-line transliteration", transliteration));
+    let highlightedSecondary = false;
+    if (transliteration) {
+      const line = el("p", "translation-line transliteration");
+      highlightedSecondary = Boolean(searchQuery && !containsSearchText(text, searchQuery) && containsSearchText(transliteration, searchQuery));
+      appendHighlightedText(line, transliteration, highlightedSecondary ? searchQuery : "");
+      entry.append(line);
+    }
     const translation = translationText(item, state.translation);
-    if (translation) entry.append(el("p", "translation-line", translation));
+    if (translation) {
+      const line = el("p", "translation-line");
+      const highlightTranslation = Boolean(searchQuery && !containsSearchText(text, searchQuery) && !highlightedSecondary && containsSearchText(translation, searchQuery));
+      appendHighlightedText(line, translation, highlightTranslation ? searchQuery : "");
+      highlightedSecondary = highlightedSecondary || highlightTranslation;
+      entry.append(line);
+    }
+    if (searchQuery && !containsSearchText(text, searchQuery) && !highlightedSecondary) {
+      const matchingText = matchingSearchText(item, searchQuery);
+      if (matchingText) {
+        const line = el("p", "translation-line search-match-line");
+        appendHighlightedText(line, matchingText, searchQuery);
+        entry.append(line);
+      }
+    }
     verseList.append(entry);
     verseEntries.push(entry);
     verseMarkButtons.push(markButton);
@@ -1457,14 +1518,14 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
       const title = bani?.title || record?.title || "Available Gurbani";
       const result = button("", "result-button", () => {
         if (bani) {
-          setCurrentReader("bani", String(bani.id), title, bani.verses, { view: "search", imported: true, source: bani.source });
+          setCurrentReader("bani", String(bani.id), title, bani.verses, { view: "search", imported: true, source: bani.source, searchQuery: normalized, highlightedVerseIndex: index });
           state.readerIndex = index;
-        }         else if (record?.type === "ang") loadAng(record.ang).then(() => scrollToVerse(index));
+        } else if (record?.type === "ang") loadAng(record.ang, { searchQuery: normalized, highlightedVerseIndex: index }).then(() => scrollToVerse(index));
         else if (record?.type === "shabad") {
-          setCurrentReader("shabad", record.id, title, record.verses, { view: "search" });
+          setCurrentReader("shabad", record.id, title, record.verses, { view: "search", searchQuery: normalized, highlightedVerseIndex: index });
           state.readerIndex = index;
         } else if (record?.type === "bani") {
-          setCurrentReader("bani", record.id, title, record.verses, { view: "search", imported: record.imported, source: record.source });
+          setCurrentReader("bani", record.id, title, record.verses, { view: "search", imported: record.imported, source: record.source, searchQuery: normalized, highlightedVerseIndex: index });
           state.readerIndex = index;
         }
         if (bani || record?.type !== "ang") {
@@ -1472,7 +1533,18 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
           scrollToVerse(index);
         }
       });
-      result.append(el("span", "result-text", verseText(verse)));
+      const line = verseText(verse);
+      const resultText = el("span", "result-text");
+      appendHighlightedText(resultText, line, normalized);
+      result.append(resultText);
+      if (!containsSearchText(line, normalized)) {
+        const matchingText = matchingSearchText(verse, normalized);
+        if (matchingText) {
+          const match = el("span", "result-match");
+          appendHighlightedText(match, matchingText, normalized);
+          result.append(match);
+        }
+      }
       result.append(el("span", "result-detail", `${title} · Verse ${index + 1}`));
       li.append(result);
       list.append(li);
@@ -1515,8 +1587,10 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
         const shabadId = item.shabadId ?? item.shabad?.shabadId;
         const line = verseText(item);
         const targetVerseId = item.verseId ?? item.verse?.verseId;
-        const result = button("", "result-button", () => loadShabad(shabadId, line, "search", targetVerseId));
-        result.append(el("span", "result-text", line));
+        const result = button("", "result-button", () => loadShabad(shabadId, line, "search", targetVerseId, normalized));
+        const resultText = el("span", "result-text");
+        appendHighlightedText(resultText, line, normalized);
+        result.append(resultText);
         const resultDetail = [item.writer?.english, item.pageNo ? `Ang ${item.pageNo}` : "", item.verseId ? `Verse ${item.verseId}` : ""].filter(Boolean).join(" · ");
         result.append(el("span", "result-detail", resultDetail || "Open complete Shabad"));
         li.append(result);
@@ -1609,15 +1683,19 @@ async function loadHukamnama(dateValue = "") {
   }
 }
 
-async function loadAng(ang) {
+async function loadAng(ang, searchHighlight = null) {
   if (state.loading) return;
   if (!Number.isInteger(Number(ang)) || Number(ang) < 1 || Number(ang) > 1430) {
     showError(new Error("Enter an Ang number from 1 to 1430."));
     return;
   }
+  const searchDetails = searchHighlight ? {
+    searchQuery: searchHighlight.searchQuery,
+    highlightedVerseIndex: searchHighlight.highlightedVerseIndex
+  } : {};
   if (state.importedAngs[ang]) {
     const source = state.importedAngs[ang].source;
-    setCurrentReader("ang", Number(ang), "Sri Guru Granth Sahib Ji", state.importedAngs[ang], { view: "all", ang: Number(ang), imported: true, source });
+    setCurrentReader("ang", Number(ang), "Sri Guru Granth Sahib Ji", state.importedAngs[ang], { view: "all", ang: Number(ang), imported: true, source, ...searchDetails });
     return;
   }
   setBusy(true);
@@ -1626,7 +1704,7 @@ async function loadAng(ang) {
     const data = await fetchJSON(`/angs/${encodeURIComponent(ang)}`);
     if (!Array.isArray(data.page)) throw new Error("This Ang did not include readable verses.");
     const title = data.source?.unicode || "Sri Guru Granth Sahib Ji";
-    setCurrentReader("ang", ang, title, data.page, { view: "all", ang, count: data.count });
+    setCurrentReader("ang", ang, title, data.page, { view: "all", ang, count: data.count, ...searchDetails });
   } catch (error) {
     const shell = pageShell("Sri Guru Granth Sahib Ji", "Ang reader", "Enter an Ang number from 1 to 1430, or try again when the library is available.");
     shell.append(renderAngForm(ang));
@@ -1743,3 +1821,11 @@ async function initialize() {
 }
 
 initialize();
+
+if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("Service worker registration failed:", error);
+    });
+  });
+}
