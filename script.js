@@ -11,6 +11,14 @@ const NITNEM = [
   { id: 21, name: "Rehras Sahib", period: "Evening" },
   { id: 23, name: "Sohila Sahib", period: "Night" }
 ];
+const GURDAS_VAAR = Array.from({ length: 41 }, (_, index) => {
+  const number = index + 1;
+  return {
+    id: `gurdas-vaar-${number}`,
+    name: `Vaar ${number}`,
+    punjabi: `ਵਾਰ ${punjabiDigits(number)}`
+  };
+});
 const SGPC_CHANNEL_URL = "https://www.youtube.com/c/SGPCAmritsar-official";
 const SGPC_LIVE_URL = "https://www.youtube.com/channel/UCYn6UEtQ771a_OWSiNBoG8w/live";
 const SGPC_STREAMS_URL = "https://www.youtube.com/channel/UCYn6UEtQ771a_OWSiNBoG8w/streams";
@@ -31,6 +39,7 @@ const navButtons = [...document.querySelectorAll(".nav-link")];
 const state = {
   view: "home",
   catalog: [],
+  gurdasData: null,
   current: null,
   readerIndex: 0,
   readerObserver: null,
@@ -125,6 +134,17 @@ const PA_TRANSLATIONS = {
   "The daily prayers": "ਰੋਜ਼ਾਨਾ ਦੇ ਪਾਠ",
   "Explore other Banis from the verified library, or import text from a source you trust.": "ਪ੍ਰਮਾਣਿਤ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਹੋਰ ਬਾਣੀਆਂ ਵੇਖੋ ਜਾਂ ਆਪਣੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਤੋਂ ਪਾਠ ਆਯਾਤ ਕਰੋ।",
   "Bani and Paath": "ਬਾਣੀ ਅਤੇ ਪਾਠ",
+  "Dasam Granth Sahib": "ਦਸਮ ਗ੍ਰੰਥ ਸਾਹਿਬ",
+  "Dasam Granth Bani": "ਦਸਮ ਗ੍ਰੰਥ ਬਾਣੀ",
+  "Bhai Gurdas Ji Vaar": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ",
+  "Vaar 1 - Vaar 41": "ਵਾਰ ੧ - ਵਾਰ ੪੧",
+  "Verified Bhai Gurdas Ji Vaar text can be loaded from a trusted JSON source.": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ ਦਾ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਭਰੋਸੇਯੋਗ JSON ਸਰੋਤ ਤੋਂ ਲੋਡ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
+  "Bhai Gurdas Ji Vaar text is not generated or bundled by this website. Import a verified JSON file, using the Vaar title and an edition-specific id.": "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ ਦਾ ਪਾਠ ਇਸ ਵੈੱਬਸਾਈਟ ਵੱਲੋਂ ਨਹੀਂ ਬਣਾਇਆ ਜਾਂ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਵਾਰ ਦਾ ਸਿਰਲੇਖ ਅਤੇ ਸੰਪਾਦਨ-ਵਿਸ਼ੇਸ਼ ID ਵਰਤਦੇ ਹੋਏ ਪ੍ਰਮਾਣਿਤ JSON ਫ਼ਾਈਲ ਆਯਾਤ ਕਰੋ।",
+  "41 Vaars": "੪੧ ਵਾਰਾਂ",
+  "Import verified text to load an authorized edition.": "ਅਧਿਕਾਰਤ ਸੰਪਾਦਨ ਲੋਡ ਕਰਨ ਲਈ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਆਯਾਤ ਕਰੋ।",
+  "Read Dasam Granth compositions from the verified GurbaniDB library.": "ਪ੍ਰਮਾਣਿਤ GurbaniDB ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਦਸਮ ਗ੍ਰੰਥ ਦੀਆਂ ਬਾਣੀਆਂ ਪੜ੍ਹੋ।",
+  "Available Dasam Granth Bani": "ਉਪਲਬਧ ਦਸਮ ਗ੍ਰੰਥ ਬਾਣੀਆਂ",
+  "Text is provided by GurbaniDB. Verify the source details and edition when importing additional text.": "ਪਾਠ GurbaniDB ਵੱਲੋਂ ਪ੍ਰਦਾਨ ਕੀਤਾ ਗਿਆ ਹੈ। ਹੋਰ ਪਾਠ ਆਯਾਤ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਸਰੋਤ ਅਤੇ ਸੰਪਾਦਨ ਦੀ ਜਾਂਚ ਕਰੋ।",
   "Gurbani Search": "ਗੁਰਬਾਣੀ ਖੋਜ",
   "Gurbani Kirtan": "ਗੁਰਬਾਣੀ ਕੀਰਤਨ",
   "Sri Guru Granth Sahib Ji": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
@@ -431,6 +451,8 @@ function renderView() {
   if (state.view === "home") return renderHome();
   if (state.view === "nitnem") return renderBaniList("Nitnem Sahib", "The daily prayers", NITNEM.map((item) => ({ ...item, token: item.name })));
   if (state.view === "all") return renderAngLanding();
+  if (state.view === "dasam") return renderDasamGranth();
+  if (state.view === "gurdas") return renderGurdasVaar();
   if (state.view === "other") {
     const nitnemIds = new Set(NITNEM.map((item) => item.id));
     const catalog = state.catalog.filter((item) => !nitnemIds.has(Number(item.ID)));
@@ -451,6 +473,78 @@ function catalogName(item) {
 
 function catalogId(item) {
   return item.ID ?? item.baniID ?? item.id;
+}
+
+function renderGurdasVaar() {
+  const shell = pageShell("Bhai Gurdas Ji Vaar", "Vaar 1 - Vaar 41", "Pauris of Bhai Gurdas Ji's complete 41 Vaars are available for reading.");
+  shell.append(el("p", "notice", "Text is sourced from GurbaniHub, using Shabad OS / VGRG Vaar data. Gurmukhi text and transliteration are available locally in this app."));
+
+  const grid = el("div", "bani-grid");
+  GURDAS_VAAR.forEach((item) => {
+    const vaarNumber = Number(item.id.replace("gurdas-vaar-", ""));
+    const pauris = state.gurdasData?.vaars?.[String(vaarNumber)] || [];
+    const card = button("", "bani-item", () => {
+      if (!pauris.length) {
+        shell.append(el("p", "status-message error", `Vaar ${vaarNumber} text could not be loaded.`));
+        return;
+      }
+      const verses = [];
+      pauris.forEach((pauri) => {
+        verses.push({
+          unicode: `ਪਉੜੀ ${punjabiDigits(pauri.pauri)}`,
+          header: 1,
+          verseId: `pauri-${pauri.pauri}`
+        });
+        pauri.lines.forEach((line, index) => {
+          verses.push({
+            unicode: line.unicode,
+            transliteration: line.transliteration,
+            verseId: `pauri-${pauri.pauri}-line-${index + 1}`
+          });
+        });
+      });
+      setCurrentReader("bani", item.id, `ਭਾਈ ਗੁਰਦਾਸ ਜੀ — ਵਾਰ ${punjabiDigits(vaarNumber)}`, verses, {
+        view: "gurdas",
+        source: state.gurdasData.source?.name || "GurbaniHub"
+      });
+    }, { "aria-label": `Read Bhai Gurdas Ji ${item.name}` });
+    const text = el("span");
+    text.append(
+      el("strong", "", item.punjabi),
+      el("small", "", pauris.length ? `${pauris.length} Pauris · ${item.name}` : `${item.name} · Loading`)
+    );
+    card.append(text, el("span", "item-arrow", pauris.length ? "→" : "…"));
+    grid.append(card);
+  });
+
+  shell.append(sectionHeading("Bhai Gurdas Ji Vaar", "41 Vaars"), grid);
+  app.replaceChildren(shell);
+}
+
+function renderDasamGranth() {
+  const shell = pageShell("Dasam Granth Sahib", "Dasam Granth Bani", "Read Dasam Granth compositions from the verified GurbaniDB library.");
+  const catalog = state.catalog.filter((item) => {
+    const fields = [
+      item.token,
+      item.gurmukhiUni,
+      item.gurmukhi,
+      item.transliteration
+    ].join(" ").normalize("NFC").toLocaleLowerCase();
+    return /(jaap|savaiye|swaya|chaupai|akal ust|chandi|bachitar|zafar)/i.test(fields);
+  });
+  if (catalog.length) {
+    shell.append(sectionHeading("Available Dasam Granth Bani", `${catalog.length} records`));
+    const grid = el("div", "bani-grid");
+    catalog.forEach((item) => grid.append(makeBaniItem(item)));
+    shell.append(grid);
+  } else {
+    shell.append(el("p", "empty-note", state.catalogError
+      ? `The catalog could not be loaded: ${state.catalogError}. Check your connection and try again.`
+      : "No Dasam Granth compositions were returned by GurbaniDB."));
+  }
+  shell.append(el("p", "form-help", "Text is provided by GurbaniDB. Verify the source details and edition when importing additional text."));
+  shell.append(importControl());
+  app.replaceChildren(shell);
 }
 
 function makeBaniItem(item, name = catalogName(item), detail = item.transliteration || item.token || "") {
@@ -522,6 +616,8 @@ function renderHome() {
   const features = el("div", "home-feature-grid");
   const featureItems = [
     { title: "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ", subtitle: "Sri Guru Granth Sahib Ji", detail: "ਅੰਗ ਅਨੁਸਾਰ ਪਾਠ ਕਰੋ", action: "ਪਾਠ ਕਰੋ →", icon: "▤", view: "all", className: "scripture-card" },
+    { title: "ਦਸਮ ਗ੍ਰੰਥ ਸਾਹਿਬ", subtitle: "Dasam Granth Sahib", detail: "ਦਸਮ ਗ੍ਰੰਥ ਦੀਆਂ ਬਾਣੀਆਂ", action: "ਪੜ੍ਹੋ →", icon: "◈", view: "dasam", className: "dasam-card" },
+    { title: "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ", subtitle: "Bhai Gurdas Ji Vaar", detail: "ਵਾਰ ੧ ਤੋਂ ਵਾਰ ੪੧", action: "ਪੜ੍ਹੋ →", icon: "ੴ", view: "gurdas", className: "gurdas-card" },
     { title: "ਗੁਰਬਾਣੀ ਕੀਰਤਨ", subtitle: "Gurbani Kirtan", detail: "ਦਰਬਾਰ ਸਾਹਿਬ ਦਾ ਲਾਈਵ ਕੀਰਤਨ", action: "ਹੁਣ ਸੁਣੋ →", icon: "♫", view: "kirtan", className: "kirtan-card" },
     { title: "ਹੁਕਮਨਾਮਾ ਸਾਹਿਬ", subtitle: "Daily Hukamnama", detail: "ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ", action: "ਪੜ੍ਹੋ →", icon: "▦", view: "hukam", className: "hukam-card" },
     { title: "ਮਨਪਸੰਦ", subtitle: "Favorites", detail: "ਸੰਭਾਲੇ ਪਾਠ ਅਤੇ ਬਾਣੀਆਂ", action: "ਵੇਖੋ →", icon: "♡", view: "favorites", className: "favorites-card" }
@@ -693,7 +789,7 @@ async function importVerifiedText(event) {
       state.importedAngs = { ...state.importedAngs, ...importedAngs };
       const status = el("p", "status-message success import-status", `Imported ${imported.length} Bani and ${Object.keys(importedAngs).length} Ang from ${source}.`);
       container.append(status);
-      if (state.view === "other" || state.view === "all" || state.view === "ardaas") renderView();
+      if (["other", "all", "ardaas", "dasam", "gurdas"].includes(state.view)) renderView();
     } catch (error) {
       const status = el("p", "status-message error import-status", `Could not import this file: ${error.message}`);
       container.append(status);
@@ -1365,9 +1461,9 @@ function resetPreferences() {
 
 function localizeNavigation() {
   const labels = {
-    en: ["Home", "Nitnem Sahib", "Sri Guru Granth Sahib Ji", "Bani and Paath", "Gurbani Search", "Gurbani Kirtan", "Hukamnama", "Favorites", "Settings"],
-    pa: ["ਮੁੱਖ ਪੰਨਾ", "ਨਿਤਨੇਮ ਸਾਹਿਬ", "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ", "ਬਾਣੀ ਅਤੇ ਪਾਠ", "ਗੁਰਬਾਣੀ ਖੋਜ", "ਗੁਰਬਾਣੀ ਕੀਰਤਨ", "ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ", "ਮਨਪਸੰਦ", "ਸੈਟਿੰਗਾਂ"],
-    hi: ["मुखपृष्ठ", "नितनेम साहिब", "श्री गुरु ग्रंथ साहिब जी", "बाणी और पाठ", "गुरबाणी खोज", "गुरबाणी कीर्तन", "दैनिक हुकमनामा", "पसंदीदा", "सेटिंग्स"]
+    en: ["Home", "Nitnem Sahib", "Sri Guru Granth Sahib Ji", "Dasam Granth Sahib", "Bhai Gurdas Ji Vaar", "Bani and Paath", "Gurbani Search", "Gurbani Kirtan", "Hukamnama", "Favorites", "Settings"],
+    pa: ["ਮੁੱਖ ਪੰਨਾ", "ਨਿਤਨੇਮ ਸਾਹਿਬ", "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ", "ਦਸਮ ਗ੍ਰੰਥ ਸਾਹਿਬ", "ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ", "ਬਾਣੀ ਅਤੇ ਪਾਠ", "ਗੁਰਬਾਣੀ ਖੋਜ", "ਗੁਰਬਾਣੀ ਕੀਰਤਨ", "ਹੁਕਮਨਾਮਾ", "ਮਨਪਸੰਦ", "ਸੈਟਿੰਗਾਂ"],
+    hi: ["मुखपृष्ठ", "नितनेम साहिब", "श्री गुरु ग्रंथ साहिब जी", "दसम ग्रंथ साहिब", "भाई गुरदास जी वार", "बाणी और पाठ", "गुरबाणी खोज", "गुरबाणी कीर्तन", "हुकमनामा", "पसंदीदा", "सेटिंग्स"]
   };
   navButtons.forEach((nav, index) => {
     const label = labels[state.uiLanguage]?.[index] || labels.en[index];
@@ -1814,6 +1910,14 @@ async function initialize() {
   } catch (error) {
     state.catalog = [];
     state.catalogError = error.message;
+  }
+  try {
+    const response = await fetch("./assets/gurdas-vaars.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Gurdas Vaar text returned ${response.status}.`);
+    state.gurdasData = await response.json();
+  } catch (error) {
+    state.gurdasData = null;
+    console.warn("Gurdas Vaar text could not be loaded.", error);
   }
   setBusy(false);
   renderHome();

@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "gurbani-app-shell-v1";
+const CACHE_NAME = "gurdas-vaars-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,8 @@ const APP_SHELL = [
   "./assets/favicon.svg",
   "./assets/gurbani-app.svg",
   "./assets/gurbani-app-192.png",
-  "./assets/gurbani-app-512.png"
+  "./assets/gurbani-app-512.png",
+  "./assets/gurdas-vaars.json"
 ];
 const APP_SHELL_URLS = new Set(APP_SHELL.map((path) => new URL(path, self.registration.scope).href));
 const INDEX_URL = new URL("./index.html", self.registration.scope).href;

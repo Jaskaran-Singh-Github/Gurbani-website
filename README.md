@@ -69,6 +69,10 @@ Supported shape:
 
 `banis` and `angs` are optional individually, but at least one must contain text. Ang keys must be integers from 1 to 1430. An entry can also be a string instead of a verse object when only Gurmukhi text is available. Imports remain in memory for the current browser session; re-import them after a refresh. This avoids placing large scripture files in `localStorage`.
 
+Dasam Granth compositions are listed in the **Dasam Granth Sahib** section from matching BaniDB catalog records such as Jaap Sahib, Tav-Prasad Savaiye, Benti Chaupai Sahib, and other identifiable Dasam Granth compositions. The app opens those records through the existing verified Bani reader. Additional editions can still be loaded through verified JSON import.
+
+Bhai Gurdas Ji's 41 Vaars are listed in a separate **Bhai Gurdas Ji Vaar** section. The app ships a local Gurmukhi and transliteration dataset for all 41 Vaars, sourced from GurbaniHub's Shabad OS / VGRG data. The data is cached for offline use.
+
 ## Audio
 
 Gurbani Kirtan links to the [SGPC Amritsar YouTube channel](https://www.youtube.com/c/SGPCAmritsar-official), which is linked from the [official SGPC website](https://sgpc.net), along with its current live page and live-stream listings. Choose SGPC's audio-only or video broadcast there; YouTube provides the playback and volume controls. Availability depends on SGPC's broadcast schedule.

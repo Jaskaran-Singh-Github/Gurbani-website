@@ -306,10 +306,12 @@ main { min-height: calc(100vh - 106px); }
 .prayer-icon { color: #f1bd51; font-size: 24px; line-height: 1; }
 .home-prayer-card strong { display: block; font-family: var(--gurmukhi-font); font-size: clamp(12px, 1.4vw, 16px); font-weight: 600; line-height: 1.5; }
 .home-prayer-card small { color: #e1e6ef; font-size: 10px; line-height: 1.25; }
-.home-feature-grid { display: grid; grid-template-columns: 1.55fr repeat(3, minmax(0, .82fr)); gap: 10px; }
+.home-feature-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .home-feature-card { position: relative; display: flex; min-height: 168px; align-items: flex-start; gap: 12px; overflow: hidden; padding: 17px 15px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 15px; color: #fff; cursor: pointer; text-align: left; transition: transform 160ms ease, filter 160ms ease; }
 .home-feature-card:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .scripture-card { background: linear-gradient(120deg, #f8d98c, #eabf67); color: #432817; }
+.dasam-card { background: linear-gradient(135deg, #7a5128, #b17a3c); }
+.gurdas-card { background: linear-gradient(135deg, #3f5e66, #6d8a87); }
 .kirtan-card { background: linear-gradient(135deg, #47386d, #71538a); }
 .hukam-card { background: linear-gradient(135deg, #175448, #277b66); }
 .favorites-card { background: linear-gradient(135deg, #234468, #315c8b); }
