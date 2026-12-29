@@ -14,7 +14,7 @@ Serve this folder over HTTP (rather than opening `index.html` directly) so the b
 py -m http.server 8000
 ```
 
-Open `http://localhost:8000`. The app uses the public GurbaniDB v2 API at `https://api.banidb.com/v2` for its catalog, Bani text, Angs, Gurbani search, and Hukamnama. This is a community service, so network availability and the response's available languages are not guaranteed. The site shows an error when the service is unreachable; it does not fabricate verses or audio.
+Open `http://localhost:8000`. The app uses the public GurbaniDB v2 API at `https://api.banidb.com/v2` for its catalog, Bani text, Angs, Gurbani search, and Hukamnama. Search covers Sri Guru Granth Sahib Ji and Dasam Granth through GurbaniDB, plus the bundled Bhai Gurdas Ji Vaar text by Gurmukhi or transliteration. This is a community service, so network availability and the response's available languages are not guaranteed. The site shows an error when the service is unreachable; it does not fabricate verses or audio.
 
 ## Install on mobile
 

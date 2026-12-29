@@ -252,7 +252,7 @@ const PA_TRANSLATIONS = {
   "Search verified GurbaniDB text in Gurmukhi, or search imported and currently loaded text by transliteration and available translations.": "Gurmukhi ਵਿੱਚ GurbaniDB ਦੇ ਪ੍ਰਮਾਣਿਤ ਪਾਠ ਦੀ ਖੋਜ ਕਰੋ, ਜਾਂ ਆਯਾਤ ਕੀਤੇ ਅਤੇ ਲੋਡ ਕੀਤੇ ਪਾਠ ਨੂੰ ਲਿਪੀਅੰਤਰਨ ਅਤੇ ਉਪਲਬਧ ਅਨੁਵਾਦਾਂ ਰਾਹੀਂ ਲੱਭੋ।",
   "Gurmukhi, transliteration, or translation": "ਗੁਰਮੁਖੀ, ਲਿਪੀਅੰਤਰਨ ਜਾਂ ਅਨੁਵਾਦ",
   "Search Gurbani text": "ਗੁਰਬਾਣੀ ਪਾਠ ਖੋਜੋ",
-  "Search within Sri Guru Granth Sahib Ji (Ang 1–1430). Enter opening letters of Shabad words; all matches are paginated.": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (ਅੰਗ ੧–੧੪੩੦) ਵਿੱਚ ਖੋਜੋ। ਸ਼ਬਦਾਂ ਦੇ ਮੁੱਢਲੇ ਅੱਖਰ ਲਿਖੋ; ਸਾਰੇ ਨਤੀਜੇ ਪੰਨਿਆਂ ਵਿੱਚ ਵੇਖੋ।",
+  "Search Sri Guru Granth Sahib Ji and Dasam Granth in GurbaniDB, and Bhai Gurdas Ji Vaars in the locally loaded text. Enter opening letters of words; library results are paginated.": "GurbaniDB ਵਿੱਚ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਅਤੇ ਦਸਮ ਗ੍ਰੰਥ, ਅਤੇ ਲੋਡ ਕੀਤੇ ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ ਦੇ ਪਾਠ ਵਿੱਚ ਖੋਜੋ। ਸ਼ਬਦਾਂ ਦੇ ਮੁੱਢਲੇ ਅੱਖਰ ਲਿਖੋ; ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਨਤੀਜੇ ਪੰਨਿਆਂ ਵਿੱਚ ਵੇਖੋ।",
   "Search source": "ਖੋਜ ਦਾ ਸਰੋਤ",
   "Sri Guru Granth Sahib Ji": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
   "All Gurbani": "ਸਾਰੀ ਗੁਰਬਾਣੀ",
@@ -488,21 +488,7 @@ function renderGurdasVaar() {
         shell.append(el("p", "status-message error", `Vaar ${vaarNumber} text could not be loaded.`));
         return;
       }
-      const verses = [];
-      pauris.forEach((pauri) => {
-        verses.push({
-          unicode: `ਪਉੜੀ ${punjabiDigits(pauri.pauri)}`,
-          header: 1,
-          verseId: `pauri-${pauri.pauri}`
-        });
-        pauri.lines.forEach((line, index) => {
-          verses.push({
-            unicode: line.unicode,
-            transliteration: line.transliteration,
-            verseId: `pauri-${pauri.pauri}-line-${index + 1}`
-          });
-        });
-      });
+      const verses = gurdasVaarVerses(vaarNumber);
       setCurrentReader("bani", item.id, `ਭਾਈ ਗੁਰਦਾਸ ਜੀ — ਵਾਰ ${punjabiDigits(vaarNumber)}`, verses, {
         view: "gurdas",
         source: state.gurdasData.source?.name || "GurbaniHub"
@@ -519,6 +505,26 @@ function renderGurdasVaar() {
 
   shell.append(sectionHeading("Bhai Gurdas Ji Vaar", "41 Vaars"), grid);
   app.replaceChildren(shell);
+}
+
+function gurdasVaarVerses(vaarNumber) {
+  const pauris = state.gurdasData?.vaars?.[String(vaarNumber)] || [];
+  const verses = [];
+  pauris.forEach((pauri) => {
+    verses.push({
+      unicode: `ਪਉੜੀ ${punjabiDigits(pauri.pauri)}`,
+      header: 1,
+      verseId: `pauri-${pauri.pauri}`
+    });
+    pauri.lines.forEach((line, index) => {
+      verses.push({
+        unicode: line.unicode,
+        transliteration: line.transliteration,
+        verseId: `pauri-${pauri.pauri}-line-${index + 1}`
+      });
+    });
+  });
+  return verses;
 }
 
 function renderDasamGranth() {
@@ -1557,7 +1563,7 @@ function renderSearch() {
     keyboardToggle.setAttribute("aria-expanded", String(show));
   }, { "aria-expanded": "false", "aria-controls": "gurmukhi-keyboard" });
   const keyboard = makeGurmukhiKeyboard(input);
-  const help = el("p", "form-help", "Search within Sri Guru Granth Sahib Ji (Ang 1–1430). Enter opening letters of Shabad words; all matches are paginated.");
+  const help = el("p", "form-help", "Search Sri Guru Granth Sahib Ji and Dasam Granth in GurbaniDB, and Bhai Gurdas Ji Vaars in the locally loaded text. Enter opening letters of words; library results are paginated.");
   const results = el("div", "search-results");
   let liveSearchTimer = null;
   input.addEventListener("input", () => {
@@ -1606,6 +1612,29 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
       });
     }
   }
+  if (state.gurdasData?.vaars) {
+    Object.keys(state.gurdasData.vaars).forEach((vaarNumber) => {
+      const verses = gurdasVaarVerses(Number(vaarNumber));
+      const title = `Bhai Gurdas Ji Vaar ${vaarNumber}`;
+      const record = {
+        type: "gurdas",
+        id: `gurdas-vaar-${vaarNumber}`,
+        title,
+        verses,
+        source: state.gurdasData.source?.name || "GurbaniHub"
+      };
+      verses.forEach((verse, index) => {
+        const haystack = [
+          verseText(verse),
+          transliterationText(verse),
+          translationText(verse, "pa"),
+          translationText(verse, "hi"),
+          translationText(verse, "en")
+        ].join(" ").toLocaleLowerCase();
+        if (haystack.includes(lower)) localMatches.push({ verse, index, record });
+      });
+    });
+  }
   if (localMatches.length) {
     results.append(sectionHeading("Matches in available text", `${localMatches.length} result(s)`));
     const list = el("ul", "result-list");
@@ -1619,6 +1648,14 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
         } else if (record?.type === "ang") loadAng(record.ang, { searchQuery: normalized, highlightedVerseIndex: index }).then(() => scrollToVerse(index));
         else if (record?.type === "shabad") {
           setCurrentReader("shabad", record.id, title, record.verses, { view: "search", searchQuery: normalized, highlightedVerseIndex: index });
+          state.readerIndex = index;
+        } else if (record?.type === "gurdas") {
+          setCurrentReader("bani", record.id, title, record.verses, {
+            view: "gurdas",
+            source: record.source,
+            searchQuery: normalized,
+            highlightedVerseIndex: index
+          });
           state.readerIndex = index;
         } else if (record?.type === "bani") {
           setCurrentReader("bani", record.id, title, record.verses, { view: "search", imported: record.imported, source: record.source, searchQuery: normalized, highlightedVerseIndex: index });
@@ -1656,45 +1693,75 @@ async function searchGurbani(query, results, submit, pageNumber = 1) {
   results.append(el("p", "status-message", "Searching GurbaniDB…"));
   try {
     const searchTerm = normalized;
-    const sourceParam = state.searchScope === "G" ? "&source=G" : "";
-    const data = await fetchJSON(`/search/${encodeURIComponent(searchTerm)}?searchtype=0&page=${pageNumber}&results=100${sourceParam}`);
+    const searchSources = [
+      { id: "G", title: "Sri Guru Granth Sahib Ji" },
+      { id: "D", title: "Dasam Granth" }
+    ];
+    const responses = await Promise.allSettled(searchSources.map(({ id }) =>
+      fetchJSON(`/search/${encodeURIComponent(searchTerm)}?searchtype=0&page=${pageNumber}&results=100&source=${id}`)
+    ));
     if (requestId !== state.searchRequest) return;
     results.querySelector(".status-message")?.remove();
-    const apiVerses = Array.isArray(data.verses) ? data.verses : [];
-    const sourceFilteredVerses = apiVerses.filter((item) => {
-      const ang = Number(item.pageNo);
-      return item.source?.sourceId === "G" && ang >= 1 && ang <= SGGS_MAX_ANG;
-    });
-    const shabads = new Map();
-    sourceFilteredVerses.forEach((item) => {
-      const shabadId = item.shabadId ?? item.shabad?.shabadId;
-      if (shabadId && !shabads.has(String(shabadId))) shabads.set(String(shabadId), item);
-    });
-    const shabadResults = [...shabads.values()];
-    const totalPages = Number(data.resultsInfo?.pages?.totalPages) || 1;
-    const activePage = Number(data.resultsInfo?.pages?.page) || pageNumber;
-    if (shabadResults.length) {
-      const detail = `${shabadResults.length} Shabad(s) on page ${activePage} of ${totalPages} · ${data.resultsInfo?.totalResults ?? sourceFilteredVerses.length} matching Tuk(s)`;
-      const heading = "Shabads";
-      results.append(sectionHeading(heading, detail));
+    let totalPages = 1;
+    let activePage = pageNumber;
+    const failedSources = [];
+    let remoteResultCount = 0;
+    responses.forEach((response, sourceIndex) => {
+      const source = searchSources[sourceIndex];
+      if (response.status === "rejected") {
+        failedSources.push(`${source.title}: ${response.reason.message}`);
+        return;
+      }
+      const data = response.value;
+      const apiVerses = Array.isArray(data.verses) ? data.verses : [];
+      const sourceVerses = apiVerses.filter((item) => {
+        if (item.source?.sourceId !== source.id) return false;
+        if (source.id !== "G") return true;
+        const ang = Number(item.pageNo);
+        return ang >= 1 && ang <= SGGS_MAX_ANG;
+      });
+      const resultsByRecord = new Map();
+      sourceVerses.forEach((item) => {
+        const recordId = item.shabadId ?? item.shabad?.shabadId ?? item.baniId ?? item.bani?.baniId;
+        if (recordId !== undefined && recordId !== null && !resultsByRecord.has(String(recordId))) {
+          resultsByRecord.set(String(recordId), item);
+        }
+      });
+      const sourceResults = [...resultsByRecord.values()];
+      remoteResultCount += sourceResults.length;
+      const sourceTotalPages = Number(data.resultsInfo?.pages?.totalPages) || 1;
+      totalPages = Math.max(totalPages, sourceTotalPages);
+      activePage = Number(data.resultsInfo?.pages?.page) || activePage;
+      if (!sourceResults.length) return;
+      const sourceName = source.id === "G" ? "Shabads" : source.title;
+      const detail = `${sourceResults.length} result(s) on page ${activePage} of ${sourceTotalPages} · ${data.resultsInfo?.totalResults ?? sourceVerses.length} matching Tuk(s)`;
+      results.append(sectionHeading(sourceName, detail));
       const list = el("ul", "result-list");
-      shabadResults.forEach((item) => {
+      sourceResults.forEach((item) => {
         const li = el("li");
         const shabadId = item.shabadId ?? item.shabad?.shabadId;
+        const baniId = item.baniId ?? item.bani?.baniId;
         const line = verseText(item);
         const targetVerseId = item.verseId ?? item.verse?.verseId;
-        const result = button("", "result-button", () => loadShabad(shabadId, line, "search", targetVerseId, normalized));
+        const result = button("", "result-button", () => {
+          if (shabadId !== undefined && shabadId !== null) loadShabad(shabadId, line, "search", targetVerseId, normalized);
+          else loadBani(baniId, line);
+        });
         const resultText = el("span", "result-text");
         appendHighlightedText(resultText, line, normalized);
         result.append(resultText);
-        const resultDetail = [item.writer?.english, item.pageNo ? `Ang ${item.pageNo}` : "", item.verseId ? `Verse ${item.verseId}` : ""].filter(Boolean).join(" · ");
-        result.append(el("span", "result-detail", resultDetail || "Open complete Shabad"));
+        const resultDetail = [item.writer?.english, item.pageNo ? `${source.id === "G" ? "Ang" : "Page"} ${item.pageNo}` : "", targetVerseId ? `Verse ${targetVerseId}` : ""].filter(Boolean).join(" · ");
+        result.append(el("span", "result-detail", resultDetail || `Open complete ${source.title}`));
         li.append(result);
         list.append(li);
       });
       results.append(list);
-    } else if (!localMatches.length) {
+    });
+    if (!remoteResultCount && !localMatches.length && !failedSources.length) {
       results.append(el("p", "status-message", "No GurbaniDB matches were returned. Try another opening Gurmukhi letter."));
+    }
+    if (failedSources.length) {
+      results.append(el("p", "status-message error", `Some GurbaniDB searches were unavailable: ${failedSources.join("; ")}`));
     }
     if (totalPages > 1) {
       const pagination = el("div", "reader-pagination");
